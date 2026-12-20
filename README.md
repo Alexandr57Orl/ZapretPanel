@@ -4,6 +4,12 @@
 
 **[Скачать исправленную сборку 2.1.0.2 для Windows](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.1/ZapretPanel-v2.1.0-beta.1-fix1-Windows-x64.zip)** · [Релиз и SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v2.1.0-beta.1) · [Инструкция](ZapretPanel-src/README.txt)
 
+| Главная · пример проверки сервисов | Настройки · выбор ядра и YouTube WS |
+|:---:|:---:|
+| [![Главная панель с демонстрационными значениями времени ответа](docs/screenshots/preview.png)](docs/screenshots/preview.png) | [![Настройки ZapretPanel с выбором ядра и режима YouTube WS](docs/screenshots/preferences.png)](docs/screenshots/preferences.png) |
+
+*Нажмите на снимок, чтобы увеличить. Результаты проверки приведены для примера.*
+
 ## Обновления
 
 - На главной снова видно время проверки DNS и HTTPS в миллисекундах.
