@@ -1,0 +1,161 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shell;
+using System.Windows.Threading;
+using System.Net.NetworkInformation;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using System.Reflection;
+
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
+
+partial class PanelApp {
+ string page="home";
+ readonly string[] navigation={"home","library","ai","network","game","health","events","preferences"};
+ ContentControl workspace;
+ FrameworkElement gamesBody;
+ Action leaveAi;
+ void TestV2(){
+  if(PickProvider(new[]{new ProviderResult{Index=1,Success=1,Elapsed=5},new ProviderResult{Index=2,Success=2,Elapsed=35}}).Index!=2||PickProvider(new[]{new ProviderResult()})!=null)throw new Exception("Provider ranking");
+  if(InternetAddress(System.Net.IPAddress.Loopback)||InternetAddress(System.Net.IPAddress.Parse("192.168.10.1")))throw new Exception("Local address");
+  Remember("secret 192.0.2.1 / token");if(SafeReport().Contains("secret"))throw new Exception("Report privacy");
+  try{ValidatePrefs(new[]{"ZapretPanel/2","..","1"});throw new Exception("Invalid backup");}catch(InvalidDataException){}
+  foreach(string id in new[]{"health","events","preferences","ai","library","home"}){
+   Navigate(id);if(page!=id)throw new Exception("Navigation "+id);
+   if(workspace.Visibility==Visibility.Visible&&workspace.Content==null)throw new Exception("Missing "+id);
+   var shell=Ui<Grid>("shell");shell.Background=w.Background;shell.Measure(new Size(956,640));shell.Arrange(new Rect(0,0,956,640));shell.UpdateLayout();
+   if(id=="health"||id=="preferences"){
+    var img=new System.Windows.Media.Imaging.RenderTargetBitmap(956,640,96,96,PixelFormats.Pbgra32);img.Render(shell);
+    var enc=new System.Windows.Media.Imaging.PngBitmapEncoder();enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(img));
+    using(var file=File.Create(id+".png"))enc.Save(file);
+   }
+  }
+  if(aiBox!=null||leaveAi!=null)throw new Exception("DNS page cleanup");
+  Console.WriteLine("Navigation, integrity, preferences, private report and provider rating OK");
+ }
+ void Shell(){
+  workspace=Ui<ContentControl>("workspace");
+  WindowChrome.SetWindowChrome(w,new WindowChrome{CaptionHeight=33,ResizeBorderThickness=new Thickness(5),GlassFrameThickness=new Thickness(0),UseAeroCaptionButtons=false});
+  WindowChrome.SetIsHitTestVisibleInChrome(Ui<StackPanel>("systemButtons"),true);
+  Btn("close").Click+=delegate{w.Close();};
+  Btn("minimize").Click+=delegate{w.WindowState=WindowState.Minimized;};
+  Btn("maximize").Click+=delegate{w.WindowState=w.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;};
+  w.StateChanged+=delegate{
+   bool max=w.WindowState==WindowState.Maximized;
+   Ui<Grid>("shell").Margin=new Thickness(max?8:0);Btn("maximize").Content=max?"\uE923":"\uE922";Btn("maximize").ToolTip=max?"Восстановить":"Развернуть";
+  };
+  foreach(var name in navigation){
+   string id=name;Btn(id).Click+=delegate{Navigate(id);};
+  }
+  Btn("speedLink").Click+=delegate{Navigate("network");};
+  Btn("goProfiles").Click+=delegate{Navigate("library");};
+  Btn("dnsTile").Click+=async delegate{
+   if(relay==null||aiDirty){Navigate("ai");return;}
+   if(Notice(w,"Запросы выбранных доменов снова будут обрабатываться обычным DNS Windows.","Выключить AI DNS?","Выключить"))await ChangeAi(null,null);
+  };
+  Btn("recommend").Click+=delegate{
+   if(switching||comparing||recovering)return;
+   if(recommended==null){Btn("compare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));return;}
+   int i=names.IndexOf(recommended);if(i<0)return;
+   try{profiles.SelectedIndex=i;Save();Note("Профиль сохранён для следующего запуска.");}catch(Exception e){Error(e);}
+  };
+  w.PreviewKeyDown+=(s,e)=>{
+   if(Keyboard.Modifiers!=ModifierKeys.Control)return;
+   int index=(int)e.Key-(int)Key.D1;
+   if(index>=0&&index<navigation.Length){Navigate(navigation[index]);e.Handled=true;}
+  };
+  SettingsPage();Navigate("home");AiStatus(aiInfo);
+ }
+ void Navigate(string id){
+  if(closed||dialog!=null||settings!=null||switching||recovering||comparing)return;
+  if(aiBusy&&id=="ai")return;
+  if(id==page&&id=="ai"&&leaveAi!=null)return;
+  if(leaveAi!=null){if(aiBusy)return;leaveAi();leaveAi=null;}
+  workspace.Content=null;
+  page=id;
+  foreach(string key in navigation){
+   var b=Btn(key);b.Background=key==id?Color("#35304D"):Brushes.Transparent;
+   b.Foreground=Color(key==id?"#D8CBFF":"#B4B5CB");b.FontWeight=key==id?FontWeights.SemiBold:FontWeights.Normal;
+  }
+  Ui<DockPanel>("dashboard").Visibility=id=="home"?Visibility.Visible:Visibility.Collapsed;
+  Ui<Grid>("profilePage").Visibility=id=="library"?Visibility.Visible:Visibility.Collapsed;
+  Ui<Grid>("options").Visibility=id=="preferences"?Visibility.Visible:Visibility.Collapsed;
+  workspace.Visibility=id=="home"||id=="library"||id=="preferences"?Visibility.Collapsed:Visibility.Visible;
+  if(networkView!=null&&id!="network")networkView.Resume();
+  try{
+   if(id=="library"){Reveal();if(tray!=null)Modes();}
+   if(id=="ai")AiWindow();
+   if(id=="network")OpenNetwork();
+   if(id=="game")Games();
+   if(id=="health")workspace.Content=HealthPage();
+   if(id=="events")workspace.Content=EventPage();
+   if(id=="home")ShowSuggestion();
+  }catch(Exception e){Notice(w,e.Message,"Ошибка раздела");if(id!="home")Navigate("home");}
+  if(w.IsVisible&&SystemParameters.ClientAreaAnimation){
+   var target=id=="preferences"?Ui<Grid>("options"):Ui<Grid>("pages");
+   target.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.68,1,TimeSpan.FromMilliseconds(165)){FillBehavior=FillBehavior.Stop});
+  }
+ }
+ static string NetworkId(NetworkInterface[] up){
+  try{
+   var routes=up.Where(n=>!IsHapp(n)).SelectMany(n=>n.GetIPProperties().GatewayAddresses.Select(g=>n.Id+"|"+g.Address)).OrderBy(v=>v).ToArray();
+   if(routes.Length==0)return "";
+   var identifiers=new List<string>(routes);
+   try{
+    dynamic manager=Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")));
+    try{foreach(dynamic network in manager.GetNetworks(1))identifiers.Add((string)network.GetName());}
+    finally{System.Runtime.InteropServices.Marshal.ReleaseComObject(manager);}
+   }catch(System.Runtime.InteropServices.COMException){}catch(ArgumentException){}catch(Microsoft.CSharp.RuntimeBinder.RuntimeBinderException){}
+   using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(String.Join("|",identifiers.OrderBy(n=>n,StringComparer.Ordinal)))),0,8).Replace("-","");
+  }catch{return "";}
+ }
+ string recommended;
+ readonly Dictionary<string,Score> suggestions=new Dictionary<string,Score>();
+ void UpdateSuggestions(){
+  suggestions.Clear();
+  try{
+   var rows=Reports().Where(p=>File.GetLastWriteTimeUtc(p)>DateTime.UtcNow.AddHours(-48)).OrderByDescending(p=>p).Take(100).SelectMany(ReadScores);
+   foreach(var group in rows.Where(row=>row.Network.StartsWith("Сеть ")).GroupBy(row=>row.Network)){
+    var totals=new Dictionary<string,Score>();
+    foreach(var item in group){
+     if(!totals.ContainsKey(item.Name))totals[item.Name]=new Score{Name=item.Name};
+     Accumulate(totals[item.Name],item);
+    }
+    var winner=totals.Values.Where(s=>s.Ok>0&&names.Contains(s.Name)).OrderByDescending(s=>Rate(s,0)).ThenBy(s=>s.Median).FirstOrDefault();
+    if(winner!=null)suggestions[group.Key]=winner;
+   }
+  }catch(IOException){}catch(UnauthorizedAccessException){}
+  ShowSuggestion();
+ }
+ void ShowSuggestion(){
+  string key=current==null?"":current.Key;
+  Score best=null;recommended=null;
+  if(!String.IsNullOrEmpty(key))suggestions.TryGetValue("Сеть "+key,out best);
+  if(best!=null)recommended=best.Name;
+  Label("suggestion").Text=best==null?"Подбор для этой сети":"Рекомендуем  ·  "+Short(best.Name);
+  Label("suggestionInfo").Text=best==null?"Сравните профили для текущего подключения.":Rate(best,0)+"% успешных запросов   ·   "+best.Median+" мс   ·   за 48 ч";
+  Btn("recommend").Content=best==null?"Сравнить":recommended==saved?"Выбран":"Сохранить";
+  Btn("recommend").IsEnabled=!switching&&!probing&&!comparing&&!recovering&&!aiBusy&&(best==null||recommended!=saved);
+ }
+ static StackPanel Section(string heading,string description){
+  var box=new StackPanel();
+  box.Children.Add(new TextBlock{Text=heading,FontSize=25,FontWeight=FontWeights.SemiBold});
+  var desc=AiLabel(description);desc.Margin=new Thickness(0,5,0,15);box.Children.Add(desc);
+  return box;
+ }
+ Border PanelCard(UIElement child){
+  return new Border{Child=child,Style=(Style)w.Resources["card"],Margin=new Thickness(0,0,0,12)};
+ }
+ static ScrollViewer Scroll(FrameworkElement child){
+  return new ScrollViewer{Content=child,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+ }
+}

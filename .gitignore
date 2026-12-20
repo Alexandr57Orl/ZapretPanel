@@ -1,0 +1,6 @@
+/ZapretPanel.exe
+/ZapretPanel-src/*.exe
+/ZapretPanel-src/*.png
+*.log
+*.zip
+*.lnk
