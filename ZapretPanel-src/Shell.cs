@@ -15,8 +15,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
 
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 
 partial class PanelApp {
  string page="home";
@@ -56,6 +56,7 @@ partial class PanelApp {
   foreach(var name in navigation){
    string id=name;Btn(id).Click+=delegate{Navigate(id);};
   }
+  Btn("engineLink").Click+=delegate{Navigate("preferences");};
   Btn("speedLink").Click+=delegate{Navigate("network");};
   Btn("goProfiles").Click+=delegate{Navigate("library");};
   Btn("dnsTile").Click+=async delegate{
@@ -76,7 +77,7 @@ partial class PanelApp {
   SettingsPage();Navigate("home");AiStatus(aiInfo);
  }
  void Navigate(string id){
-  if(closed||dialog!=null||settings!=null||switching||recovering||comparing)return;
+  if(changingEngine||closed||dialog!=null||settings!=null||switching||recovering||comparing)return;
   if(aiBusy&&id=="ai")return;
   if(id==page&&id=="ai"&&leaveAi!=null)return;
   if(leaveAi!=null){if(aiBusy)return;leaveAi();leaveAi=null;}

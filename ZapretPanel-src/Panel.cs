@@ -64,8 +64,7 @@ partial class PanelApp {
   using(var reader=new StreamReader(stream))w=(Window)XamlReader.Parse(Regex.Replace(reader.ReadToEnd(),"#[a-fA-F0-9]{6}",m=>Tint(m.Value)));
   Dark(w);profiles=Ui<ListBox>("profiles");history=Ui<ListBox>("history");hide=Ui<CheckBox>("hide");
   power=Btn("power");undo=Btn("undo");
-  names=Directory.GetFiles(root,"general*.bat").Select(Path.GetFileNameWithoutExtension)
-   .OrderBy(x=>Regex.Replace(x,@"\d+",m=>m.Value.PadLeft(5,'0'))).ToList();
+  ReadEngine();names=EngineNames(modern).ToList();
   if(names.Count==0) throw new Exception("Поместите программу рядом с general.bat.");
 
   Label("count").Text=names.Count.ToString();
@@ -98,7 +97,7 @@ partial class PanelApp {
  void Dirty(){
   if(loading)return;
   Btn("save").IsEnabled=Selected!=saved || hide.IsChecked!=savedHide;
-  undo.IsEnabled=File.Exists(config+".bak");
+  undo.IsEnabled=File.Exists(ProfileSettings+".bak");
   Note(Btn("save").IsEnabled?"Есть изменения. Выбранный профиль применяется при следующем запуске.":"Профиль для запуска  ·  "+Short(saved));
  }
  string[] Settings(string file){
@@ -111,8 +110,9 @@ partial class PanelApp {
   var original=Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\zapret","zapret-discord-youtube","") as string;
   saved=names.Contains(original)?original:names[0];savedHide=true;
   string warning=null;
-  if(File.Exists(config)){
-   try{var lines=Settings(config);saved=lines[0];savedHide=lines[1]=="1";}
+  string loadFrom=modern&&!File.Exists(ProfileSettings)?config:ProfileSettings;
+  if(File.Exists(loadFrom)){
+   try{var lines=Settings(loadFrom);saved=lines[0];savedHide=lines[1]=="1";}
    catch(Exception e){warning=e.Message;}
   }
   names.Remove(saved);names.Insert(0,saved);
@@ -123,19 +123,19 @@ partial class PanelApp {
  }
  void Save(){
   if(Selected==null)return;
-  Directory.CreateDirectory(Path.GetDirectoryName(config));
-  if(!File.Exists(config))File.WriteAllLines(config,new[]{saved,savedHide?"1":"0"});
+  Directory.CreateDirectory(Path.GetDirectoryName(ProfileSettings));
+  if(!File.Exists(ProfileSettings))File.WriteAllLines(ProfileSettings,new[]{saved,savedHide?"1":"0"});
   if(Selected!=saved || hide.IsChecked!=savedHide){
-   string temp=config+"."+Guid.NewGuid()+".tmp";
+   string temp=ProfileSettings+"."+Guid.NewGuid()+".tmp";
    try{
     File.WriteAllLines(temp,new[]{Selected,hide.IsChecked==true?"1":"0"});
-    File.Replace(temp,config,config+".bak");
+    File.Replace(temp,ProfileSettings,ProfileSettings+".bak");
    }finally{if(File.Exists(temp))File.Delete(temp);}
   }
   saved=Selected;savedHide=hide.IsChecked==true;Dirty();ShowSuggestion();
  }
  void Restore(){
-  var lines=Settings(config+".bak");
+  var lines=Settings(ProfileSettings+".bak");
   profiles.SelectedIndex=names.IndexOf(lines[0]);hide.IsChecked=lines[1]=="1";Save();profiles.ScrollIntoView(profiles.SelectedItem);
   Note("Восстановлены профиль и режим сворачивания. Работающий процесс не изменён.");
  }
@@ -152,7 +152,7 @@ partial class PanelApp {
     ShowHistory();return;
    }
    var pattern=new Regex(@"^(general.*?)\.bat\s*:\s*HTTP OK:\s*(\d+), ERR:\s*(\d+), UNSUP:\s*(\d+), Ping OK:\s*(\d+), Fail:\s*(\d+)");
-   foreach(string f in Directory.GetFiles(PathOf("utils"),"test_results_*.txt",SearchOption.AllDirectories).OrderByDescending(x=>x).Take(100)){
+   foreach(string f in Directory.GetFiles(EnginePath("utils"),"test_results_*.txt",SearchOption.AllDirectories).OrderByDescending(x=>x).Take(100)){
     DateTime date;
     if(!DateTime.TryParseExact(Path.GetFileNameWithoutExtension(f).Substring(13),"yyyy-MM-dd_HH-mm-ss",null,System.Globalization.DateTimeStyles.None,out date)) continue;
     foreach(var line in File.ReadLines(f)){
@@ -180,7 +180,7 @@ partial class PanelApp {
  }
  string Arguments(string name){
   if(!names.Contains(name))throw new Exception("Выберите профиль.");
-  string tcp="12",udp="12",flag=PathOf(@"utils\game_filter.enabled");
+  string tcp="12",udp="12",flag=EnginePath(@"utils\game_filter.enabled");
   if(File.Exists(flag)){
    var lines=File.ReadAllLines(flag);
    string mode=lines.Select(x=>x.Trim().ToLowerInvariant()).FirstOrDefault(x=>x.StartsWith("mode=")||x=="all"||x=="tcp"||x=="udp")??"disabled";
@@ -188,22 +188,26 @@ partial class PanelApp {
    if(mode=="all"||mode=="tcp")tcp=Ports(lines,"tcp");
    if(mode=="all"||mode=="udp")udp=Ports(lines,"udp");
   }
-  var script=File.ReadAllLines(PathOf(name+".bat"));
-  int i=Array.FindIndex(script,x=>x.StartsWith("start ")&&x.Contains("\"%BIN%winws.exe\""));
-  if(i<0)throw new Exception("Не найден запуск winws.exe в "+name);
-  var parts=new List<string>();
+  var script=modern?VerifiedLines(name+".bat"):File.ReadAllLines(EnginePath(name+".bat"));
+  string marker="\"%BIN%"+EngineExe+"\"";
+  int i=Array.FindIndex(script,x=>x.StartsWith("start ")&&x.Contains(marker));
+  if(i<0)throw new Exception("Не найден запуск "+EngineExe+" в "+name);
+  var parts=new List<string>();bool complete=false;
   for(;i<script.Length;i++){
-   string line=script[i].Trim();
-   if(parts.Count==0)line=line.Substring(line.IndexOf("winws.exe\"")+10).Trim();
-   if(!line.StartsWith("--"))throw new Exception("Неизвестный формат профиля.");
+   string line=script[i].Trim();if(line=="")continue;
+   if(parts.Count==0)line=line.Substring(line.IndexOf(marker,StringComparison.Ordinal)+marker.Length).Trim();
+   if(!line.StartsWith("--")&&!(modern&&line.StartsWith("%YoutubeWSProfile%")))throw new Exception("Неизвестный формат профиля "+name);
    parts.Add(line.TrimEnd('^',' '));
-   if(!line.EndsWith("^"))break;
+   if(!line.EndsWith("^")){complete=true;break;}
   }
-  string args=String.Join(" ",parts).Replace("^!","!").Replace("%GameFilterTCP%",tcp).Replace("%GameFilterUDP%",udp)
-   .Replace("%BIN%",PathOf(@"bin\")).Replace("%LISTS%",PathOf(@"lists\"));
-  if(args.Replace(root,"").Contains("%")||!args.StartsWith("--wf-tcp=")||args.EndsWith("--new"))throw new Exception("Неполный профиль "+name);
-  foreach(Match m in Regex.Matches(args,"\"([^\"]+)\""))
-   if(!File.Exists(m.Groups[1].Value))throw new Exception("Нет файла "+m.Groups[1].Value);
+  string args=String.Join(" ",parts).Replace("^!","!").Replace("%GameFilterTCP%",tcp).Replace("%GameFilterUDP%",udp);
+  if(modern)args=ExpandWS(args);
+  args=args.Replace("%BIN%",@".\").Replace("%LISTS%",@"..\lists\").Replace("%LUA%",@"..\lua\");
+  if(!complete||args.Contains("%")||!args.StartsWith(modern?"--wf-tcp-out=":"--wf-tcp=")||args.EndsWith("--new"))throw new Exception("Неполный профиль "+name);
+  foreach(Match m in Regex.Matches(args,@"(?:=@?|:)""([^""]+)""")){
+   string path=m.Groups[1].Value;if(!path.Contains(@"\")&&!path.Contains("/"))continue;
+   if(!File.Exists(Path.Combine(EngineBin,path)))throw new Exception("Нет файла "+path);
+  }
   return args;
  }
  static string Ports(string[] lines,string key){
@@ -226,11 +230,14 @@ partial class PanelApp {
   owned.Dispose();owned=null;
  }
  static bool External(){
-  var ps=Process.GetProcessesByName("winws");foreach(var p in ps)p.Dispose();return ps.Length>0;
+  foreach(string exe in new[]{"winws","winws2"}){
+   var ps=Process.GetProcessesByName(exe);foreach(var p in ps)p.Dispose();if(ps.Length>0)return true;
+  }
+  return false;
  }
  async void Update(){
   Schedule();
-  if(switching||comparing||recovering||closed)return;
+  if(changingEngine||switching||comparing||recovering||closed)return;
   int ticket=++revision;
   try{
    var state=await Inspect();
@@ -243,7 +250,7 @@ partial class PanelApp {
    current=null;Note(e.Message);Log("poll "+e.GetType().Name);
   }
   if(!switching && owned!=null && owned.HasExited){
-   string reason="winws завершился. Код "+owned.ExitCode+". Проверьте драйвер и профиль.";
+   string reason=EngineExe+" завершился. Код "+owned.ExitCode+". Проверьте драйвер и профиль.";
    owned.Dispose();owned=null;Note(reason);
    if(!w.IsVisible)tray.ShowBalloonTip(4000,"Zapret",reason,Forms.ToolTipIcon.Warning);
   }
@@ -311,7 +318,7 @@ partial class PanelApp {
    quick.Enabled=quick.DropDownItems.Count>0&&!switching&&!comparing&&dialog==null;
   };
   tray.ContextMenuStrip=menu;tray.DoubleClick+=delegate{Show();};
-  w.Closing+=(s,e)=>{if(switching||aiBusy||recovering){e.Cancel=true;quitting=false;return;}
+  w.Closing+=(s,e)=>{if(changingEngine||switching||aiBusy||recovering){e.Cancel=true;quitting=false;return;}
    if(comparing){e.Cancel=true;quitting=false;cancellation.Cancel();return;}
    if(!quitting && hide.IsChecked==true){e.Cancel=true;w.Hide();tray.ShowBalloonTip(2000,"Zapret","Панель доступна в трее. Двойной щелчок открывает окно.",Forms.ToolTipIcon.Info);return;}
    if(policy!=null){e.Cancel=true;ExitAi();return;}
@@ -340,6 +347,15 @@ partial class PanelApp {
  [STAThread] static int Main(string[] args){
   if(args.Length==1&&args[0]=="--test-doh"&&Assembly.GetExecutingAssembly().GetName().Name=="CheckPanel")return TestDoh();
   bool checkBuild=Assembly.GetExecutingAssembly().GetName().Name=="CheckPanel";
+  if(checkBuild&&args.Length==1&&args[0]=="--verify-engines"){
+   try{
+    new Application();
+    string dir=Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)).FullName;
+    var checker=new PanelApp(dir,Path.Combine(Path.GetTempPath(),"ZapretPanelCheck-"+Guid.NewGuid(),"test.ini"));
+    if(!Admin()||checker.VerifyFiles("")!="")return 2;
+    checker.TestEngines(true);return 0;
+   }catch(Exception e){Console.WriteLine(e);return 1;}
+  }
   bool smoke=checkBuild&&args.Length==2&&args[0]=="--smoke";
   bool test=smoke||args.Length==2&&args[0]=="--test"&&checkBuild;
   try{
@@ -369,6 +385,7 @@ partial class PanelApp {
       try{
        await Task.Delay(750);
        if(panel.current==null)throw new Exception("Startup poll failed");
+       await panel.TestSwitchEngines();
        foreach(string id in panel.navigation){
         if(id=="network")continue;
         panel.Navigate(id);panel.w.UpdateLayout();
@@ -388,6 +405,7 @@ partial class PanelApp {
  void Test(){
   TestReleases();
   if(VerifyFiles("")!="")throw new Exception("Component mismatch");
+  TestEngines(false);
   ValidatePrefs(ExportPrefs());
   TestV2();
   Relay.Test();AiWindow(true);Console.WriteLine("AI DNS relay and layout OK");
@@ -410,7 +428,7 @@ partial class PanelApp {
   current.Key="TEST";StoreReport("Сеть TEST");archive=false;ReadHistory();if(recommended!=faster.Name)throw new Exception("Recommendation");current.Key="another";ShowSuggestion();if(recommended!=null)throw new Exception("Network mismatch");if(records.Count!=3)throw new Exception("Panel history");archive=true;ReadHistory();progress=new TextBlock();LastReport();
   if(scores.Count!=3||scores[0].Name!=faster.Name)throw new Exception("Report mismatch");
   new NetworkView(this,true).Test();TestRating();TestModes();Games(true);CompareWindow(true);Console.WriteLine("Ranking and CSV OK");
-  string tests=Path.Combine(Path.GetDirectoryName(config),"Tests");
+  string tests=ReportDir;
   var oldReport=Path.Combine(tests,"20000101-000000.csv");
   var keep=Path.Combine(tests,"unrelated.csv");
   File.WriteAllText(oldReport,"Profile;Discord;YouTube;MedianMs;Failed;Network");

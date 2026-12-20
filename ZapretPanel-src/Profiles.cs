@@ -18,14 +18,15 @@ partial class PanelApp {
  readonly HashSet<string> favorites=new HashSet<string>();
  static readonly Dictionary<string,string> aliases=new Dictionary<string,string>();
  string[] originalOrder;
- string Library { get{return Path.Combine(Path.GetDirectoryName(config),"profiles.tsv");} }
+ string Library { get{return Path.Combine(Path.GetDirectoryName(config),modern?"profiles-v2.tsv":"profiles.tsv");} }
  static string Short(string key){
   string value;return aliases.TryGetValue(key,out value)?value:Original(key);
  }
  void ReadLibrary(){
   aliases.Clear();favorites.Clear();
-  if(!File.Exists(Library))return;
-  foreach(string line in File.ReadAllLines(Library)){
+  string source=modern&&!File.Exists(Library)?AiPath("profiles.tsv"):Library;
+  if(!File.Exists(source))return;
+  foreach(string line in File.ReadAllLines(source)){
    string[] p=line.Split('\t');
    if(p.Length!=3||!names.Contains(p[0]))continue;
    if(p[1]=="1")favorites.Add(p[0]);

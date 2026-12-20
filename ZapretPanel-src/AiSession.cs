@@ -126,7 +126,7 @@ partial class PanelApp {
   return success;
  }
  async void TrackAi(){
-  if(aiBusy||closed||switching||comparing||aiDirty||recovering)return;
+  if(changingEngine||aiBusy||closed||switching||comparing||aiDirty||recovering)return;
   if(policy!=null&&policy.Exited){
    await ChangeAi(null,null);Note("Служба правил AI DNS завершилась. Проверьте AI DNS.");return;
   }

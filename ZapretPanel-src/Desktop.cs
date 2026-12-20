@@ -97,7 +97,7 @@ partial class PanelApp {
  static void TestReleases(){
   if(PageTags("/"+Repo+"/releases/tag/v0.1.0-beta.1\"").Length!=1)throw new Exception("Release page parser");
   var releases=new[]{new Release{tag_name="v1.0.0"},new Release{tag_name="v2.0.0-beta.3",prerelease=true},new Release{tag_name="v9.0.0",draft=true},new Release{tag_name="invalid"}};
-  if(Latest(releases,true)!=releases[1]||Latest(releases,false)!=releases[0]||ReleaseVersion("v2.0.0")<=ReleaseVersion(BuildTag))throw new Exception("Release channel");
+  if(Latest(releases,true)!=releases[1]||Latest(releases,false)!=releases[0]||ReleaseVersion("v2.1.0")<=ReleaseVersion(BuildTag))throw new Exception("Release channel");
   var test=new Release{assets=new[]{new Asset{name="panel.zip",digest="sha256:abc"}}};
   if(!MatchesAsset(test,"panel.zip","ABC")||MatchesAsset(test,"other.zip","ABC")||MatchesAsset(test,"panel.zip","AAA"))throw new Exception("Release digest");
   Console.WriteLine("Release tags, channels and asset matching OK");

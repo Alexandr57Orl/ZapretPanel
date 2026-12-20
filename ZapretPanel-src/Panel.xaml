@@ -122,12 +122,12 @@
 <Button Name="health" Tag="&#xE90F;" Content="Диагностика" Style="{StaticResource nav}"/>
 <Button Name="events" Tag="&#xE81C;" Content="Журнал" Style="{StaticResource nav}"/>
 </StackPanel></DockPanel>
-<TextBlock Grid.Row="2" Text="ZapretPanel   2.0 β" Style="{StaticResource hint}" Margin="26,0" VerticalAlignment="Center"/>
+<TextBlock Grid.Row="2" Text="ZapretPanel   2.1 β" Style="{StaticResource hint}" Margin="26,0" VerticalAlignment="Center"/>
 <Grid Grid.Column="1" Grid.Row="1" Name="pages" Margin="24,6,24,0">
 <DockPanel Name="dashboard">
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
 <Border DockPanel.Dock="Right" CornerRadius="12" Background="#232431" Padding="12,6" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE839;" Foreground="#C5AEFF"/><TextBlock Name="net" MaxWidth="226" TextTrimming="CharacterEllipsis" Style="{StaticResource hint}"/></StackPanel></Border>
-<TextBlock FontWeight="SemiBold" FontSize="26" Text="Подключение"/></DockPanel>
+<Button DockPanel.Dock="Right" Name="engineLink" Content="zapret2   ▾" Foreground="#C5AEFF" Padding="12,7" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock FontWeight="SemiBold" FontSize="26" Text="Подключение"/></DockPanel>
 <UniformGrid Columns="3" DockPanel.Dock="Top" Height="105" Margin="0,0,-12,14">
 <Button Name="power" Content="Zapret" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}"/>
 <Button Name="happ" Content="Happ" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}"/>

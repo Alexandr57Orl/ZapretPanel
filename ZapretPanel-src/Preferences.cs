@@ -91,7 +91,7 @@ partial class PanelApp {
    try{var old=Selected;profiles.SelectedIndex=names.IndexOf(saved);Save();profiles.SelectedIndex=names.IndexOf(old);Note("Поведение при закрытии сохранено.");}
    catch(Exception e){Error(e);}
   };
-  var other=Ui<StackPanel>("settingsList");
+  var other=Ui<StackPanel>("settingsList");EnginePanel(other);
   DesktopOptions(group);
   var data=new StackPanel();var card=PanelCard(data);card.Margin=new Thickness(0,12,0,12);other.Children.Add(card);
   data.Children.Add(AiLabel("Резервная копия",17,"#F6F6FC"));
@@ -118,8 +118,8 @@ partial class PanelApp {
   };
   ReleaseControls(other);
   var about=new StackPanel();other.Children.Add(PanelCard(about));
-  about.Children.Add(AiLabel("Что нового   /   2.0",17,"#F6F6FC"));
-  about.Children.Add(AiLabel("Новая навигация, проверка компонентов, восстановление и отчёты для тестеров. Рекомендации основаны на сравнениях за 48 часов."));
+  about.Children.Add(AiLabel("Что нового   /   2.1",17,"#F6F6FC"));
+  about.Children.Add(AiLabel("Два ядра в одной панели. В zapret2 доступны 24 профиля и выбор режима YouTube WS. Прежнее ядро поддерживает 22 профиля."));
   about.Children.Add(AiLabel(Admin()?"Панель запущена с правами администратора.":"Обычный режим. Для управления драйвером и правилами DNS понадобится подтверждение Windows.",13,"#C5AEFF"));
  }
  string[] ExportPrefs(){

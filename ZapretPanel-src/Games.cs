@@ -83,6 +83,7 @@ partial class PanelApp {
  }
  string GameMode(){
   string mode=owned!=null&&!owned.HasExited?running:External()?"Внешний winws":"Без Zapret";
+  if(owned!=null&&mode==running)mode=EngineName+" · "+Short(mode);
   return mode+(Tunnel()?" + Happ":"");
  }
  string ModeTitle(string mode){

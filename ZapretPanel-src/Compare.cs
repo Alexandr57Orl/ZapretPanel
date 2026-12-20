@@ -61,7 +61,7 @@ partial class PanelApp {
   if(!comparing)ranking.SelectedIndex=0;
  }
  const string Header="Profile;Discord;YouTube;MedianMs;Failed;Network";
- string ReportDir {get{return Path.Combine(Path.GetDirectoryName(config),"Tests");}}
+ string ReportDir {get{return Path.Combine(Path.GetDirectoryName(config),modern?"Tests-v2":"Tests");}}
  bool OwnReport(string path){
   return Path.GetDirectoryName(path)==ReportDir &&
    System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(path),@"^\d{8}-\d{6}\.csv$") &&
@@ -101,7 +101,7 @@ partial class PanelApp {
   }catch(Exception e){progress.Text="Ошибка очистки. "+e.Message;}
  }
  void StoreReport(string network){
-  string dir=Path.Combine(Path.GetDirectoryName(config),"Tests");
+  string dir=ReportDir;
   Directory.CreateDirectory(dir);
   string path=Path.Combine(dir,DateTime.Now.ToString("yyyyMMdd-HHmmss")+".csv");
   var lines=new List<string>{Header};
@@ -111,7 +111,7 @@ partial class PanelApp {
  }
  void LastReport(){
   scores=new List<Score>();
-  string dir=Path.Combine(Path.GetDirectoryName(config),"Tests");
+  string dir=ReportDir;
   if(!Directory.Exists(dir))return;
   string file=Reports().Where(x=>File.GetLastWriteTimeUtc(x)>DateTime.UtcNow.AddHours(-48)).OrderByDescending(x=>x).FirstOrDefault();
   if(file==null)return;
@@ -198,7 +198,7 @@ partial class PanelApp {
  async Task<Score> MeasureProfile(string name,CancellationToken token){
   string args;
   try{args=Arguments(name);}catch{return new Score{Name=name,Failed=true};}
-  StartProcess(PathOf(@"bin\winws.exe"),args,PathOf("bin"));
+  StartEngine(args);
   try{
    await Task.Delay(1300,token);
    if(VpnState()!=VPN.Off)throw new Exception("Обнаружен Happ. Тест остановлен.");
@@ -226,7 +226,7 @@ partial class PanelApp {
   begin.Content="Отменить тест";
   scores=new List<Score>();Report();
   try{
-   await VerifyLaunch("bin");
+   await VerifyLaunch(EnginePrefix);
    token.ThrowIfCancellationRequested();
    Stop();
    for(int i=0;i<names.Count;i++){
@@ -247,7 +247,7 @@ partial class PanelApp {
    try{
     if(previous!=null&&owned==null){
      RequireFree();
-     StartProcess(PathOf(@"bin\winws.exe"),Arguments(previous),PathOf("bin"));running=previous;
+     StartEngine(Arguments(previous));running=previous;
     }
    }catch(Exception e){result+=" Не удалось вернуть профиль. "+e.Message;}
    comparing=false;if(networkView!=null)networkView.Resume();cancellation.Dispose();begin.Content="Начать сравнение";

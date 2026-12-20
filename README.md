@@ -1,8 +1,8 @@
-# ZapretPanel 2.0 Beta 1
+# ZapretPanel 2.1 Beta 1
 
-**Windows 10 и 11 x64** · .NET Framework 4.8 · 22 профиля
+**Windows 10 и 11 x64** · .NET Framework 4.8 · 24 + 22 профиля
 
-[**Скачать для Windows x64 · 22,2 МиБ**](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.0.0-beta.1/ZapretPanel-v2.0.0-beta.1-Windows-x64.zip) · [Что изменилось](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v2.0.0-beta.1) · [Предыдущая сборка v0.1.0-beta.1](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v0.1.0-beta.1) · [Сообщить об ошибке](https://github.com/Alexandr57Orl/ZapretPanel/issues/new)
+[**Скачать для Windows x64 · 24,0 МиБ**](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.1/ZapretPanel-v2.1.0-beta.1-Windows-x64.zip) · [Что изменилось](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v2.1.0-beta.1) · [ZapretPanel 2.0 Beta 1](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v2.0.0-beta.1) · [ZapretPanel 0.1 Beta 1](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v0.1.0-beta.1) · [Сообщить об ошибке](https://github.com/Alexandr57Orl/ZapretPanel/issues/new)
 
 Выберите профиль для своей сети, проверьте доступность Discord, YouTube, ChatGPT и Telegram или сравните задержку в игре. Настройки и история хранятся на компьютере.
 
@@ -10,15 +10,22 @@
 
 ## На чём построена панель
 
-ZapretPanel — независимый интерфейс для Windows. За основу комплекта мы взяли **[Flowseal/zapret-discord-youtube 1.10.4](https://github.com/Flowseal/zapret-discord-youtube/releases/tag/1.10.4)** с ядром [bol-van/zapret](https://github.com/bol-van/zapret). Спасибо Flowseal, bol-van и участникам проектов за ядро, профили, списки и инструменты тестирования. Мы адаптировали служебный сценарий, параметры IPSet и исключения.
+ZapretPanel — независимый интерфейс для Windows. Спасибо Flowseal, bol-van и участникам проектов за ядра, профили, списки и инструменты тестирования.
 
-> **Совместимость.** Версия 2.0 относится к панели. В этом архиве 22 профиля и `winws.exe` из 1.10.4. [У Flowseal вышла версия 2.0.0](https://github.com/Flowseal/zapret-discord-youtube/releases/tag/2.0.0) с ядром zapret2, `winws2.exe`, режимом YouTube WS и обновлёнными стратегиями. Не смешивайте файлы двух комплектов. Поддержка нового ядра потребует отдельной адаптации.
+| Ядро | Основа комплекта | Профили |
+| --- | --- | --- |
+| [zapret2](https://github.com/bol-van/zapret2) · winws2.exe по умолчанию | [Flowseal/zapret-discord-youtube 2.0.0](https://github.com/Flowseal/zapret-discord-youtube/releases/tag/2.0.0) | 24, включая ALT14 |
+| [zapret](https://github.com/bol-van/zapret) · winws.exe | [Flowseal/zapret-discord-youtube 1.10.4](https://github.com/Flowseal/zapret-discord-youtube/releases/tag/1.10.4) | 22 |
+
+**Как сменить ядро.** Остановите Zapret, откройте **Настройки → Ядро Zapret**, выберите вариант и нажмите **Применить**. Выберите профиль и запустите Zapret с главной. Выбор профиля и результаты сравнений сохраняются отдельно для каждого ядра. Для zapret2 доступны режимы YouTube WS «Выкл.», ws-disorder (по умолчанию), ws-disorder2 и ws-fake.
+
+Распакуйте архив целиком в новую папку с правом записи. Сохраните папку zapret2 вместе с Lua и профилями. Не смешивайте файлы двух ядер.
 
 Для Telegram в комплект входит [Flowseal/TgWsProxy 1.12.0](https://github.com/Flowseal/tg-ws-proxy/releases/tag/v1.12.0). Идею выбора DNS-провайдеров для нейросетей подсмотрели у [slow-ball/zapret-macos](https://github.com/slow-ball/zapret-macos).
 
 ## Первый запуск
 
-1. Скачайте **ZapretPanel-v2.0.0-beta.1-Windows-x64.zip** из раздела Releases. В автоматически созданных GitHub архивах Source code нет готовой панели и сетевых компонентов.
+1. Скачайте **ZapretPanel-v2.1.0-beta.1-Windows-x64.zip** из раздела Releases. В автоматически созданных GitHub архивах Source code нет готовой панели и сетевых компонентов.
 2. Если запущена старая версия, выберите «Выход» в трее. Распакуйте новый архив в отдельную папку, сохранив предыдущую. Обе версии используют настройки в `%LOCALAPPDATA%\ZapretPanel`.
 3. Откройте **ZapretPanel.exe**. В разделе **Профили** выберите профиль, затем нажмите **Zapret** на главной. Для управления драйвером, правилами DNS, восстановления и игровых замеров панель предложит перезапуск с повышенными правами. Подтвердите запрос Windows и повторите действие. Права сохраняются до выхода. Сборка без цифровой подписи.
 4. Нажмите **Проверить**. Ответ HTTPS подтверждает связь с сайтом. Отдельно проверьте вход, голосовую связь и воспроизведение видео. Happ устанавливается отдельно и для работы Zapret не требуется.
@@ -48,7 +55,7 @@ ZapretPanel — независимый интерфейс для Windows. За �
 
 ## Сравнение профилей и мониторинг
 
-Перед сравнением отключите Happ. Тест временно переключает профили и может прервать связь. Рекомендации для текущей сети формируются после сравнений в версии 2.0. При смене сети панель может предложить выбор для следующего запуска.
+Перед сравнением отключите Happ. Тест временно переключает профили и может прервать связь. Рекомендации для текущей сети формируются после сравнений с выбранным ядром. При смене сети панель может предложить выбор для следующего запуска.
 
 Откройте **Рейтинг 48 ч**, чтобы сравнить долю успешных запросов за двое суток. Если важен один сервис, выберите вкладку Discord или YouTube. Посмотрите и на число тестов — один удачный запуск даёт лишь предварительную оценку.
 
@@ -78,7 +85,7 @@ ZapretPanel — независимый интерфейс для Windows. За �
 
 ## 💬 Что сообщить по итогам теста
 
-[Откройте задачу](https://github.com/Alexandr57Orl/ZapretPanel/issues/new) и укажите версию Windows, провайдера, профиль, шаги и результат. Если проблема появляется только с Happ или TgWsProxy, отметьте это. Уберите со снимков личные данные, ключи и ссылки на прокси.
+[Откройте задачу](https://github.com/Alexandr57Orl/ZapretPanel/issues/new) и укажите версию Windows, провайдера, ядро, профиль, шаги и результат. Если проблема появляется только с Happ или TgWsProxy, отметьте это. Уберите со снимков личные данные, ключи и ссылки на прокси.
 
 ## Исходники и сборка
 
@@ -95,9 +102,9 @@ ZapretPanel — независимый интерфейс для Windows. За �
 ## Проверка архива
 
 ```powershell
-Get-FileHash .\ZapretPanel-v2.0.0-beta.1-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\ZapretPanel-v2.1.0-beta.1-Windows-x64.zip -Algorithm SHA256
 ```
 
-SHA‑256 `e3b021b8c6102ec334c9f9202008612cd579e2e822c37f45fba0289a0723d389`
+SHA‑256 `cab88e166b2dac22dbbbe7ad1b0663c6a8175a24fbcf718412f122eb5f7cc117`
 
-[Предыдущий архив v0.1.0-beta.1](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v0.1.0-beta.1/ZapretPanel-Windows-x64-TgWsProxy.zip) сохранён в прежнем релизе.
+Предыдущие архивы сохранены в релизах [ZapretPanel 2.0 Beta 1](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v2.0.0-beta.1) · [ZapretPanel 0.1 Beta 1](https://github.com/Alexandr57Orl/ZapretPanel/releases/tag/v0.1.0-beta.1)

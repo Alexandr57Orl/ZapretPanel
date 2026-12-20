@@ -31,7 +31,7 @@ partial class PanelApp {
   await connection.ConnectAsync(address,443);
   using(var tls=new SslStream(connection.GetStream(),false)){
    await tls.AuthenticateAsClientAsync(host);
-   var data=Encoding.ASCII.GetBytes("HEAD / HTTP/1.1\r\nHost: "+host+"\r\nConnection: close\r\nUser-Agent: ZapretPanel/2.0\r\n\r\n");
+   var data=Encoding.ASCII.GetBytes("HEAD / HTTP/1.1\r\nHost: "+host+"\r\nConnection: close\r\nUser-Agent: ZapretPanel/2.1\r\n\r\n");
    await tls.WriteAsync(data,0,data.Length);
    var line=new byte[512];int length=0;
    while(length<line.Length){

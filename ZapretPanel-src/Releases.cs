@@ -14,7 +14,7 @@ using System.Web.Script.Serialization;
 partial class PanelApp {
  const string Repo="Alexandr57Orl/ZapretPanel";
  const string ReleasePage="https://github.com/"+Repo+"/releases";
- const string BuildTag="v2.0.0-beta.1";
+ const string BuildTag="v2.1.0-beta.1";
  public class Asset { public string name{get;set;} public string digest{get;set;} }
  public class Release {
   public string tag_name{get;set;}
@@ -38,7 +38,7 @@ partial class PanelApp {
  }
  static Release[] PageReleases(){
   var request=(HttpWebRequest)WebRequest.Create(ReleasePage);
-  request.UserAgent="ZapretPanel/2.0";request.AllowAutoRedirect=false;request.Timeout=request.ReadWriteTimeout=5000;
+  request.UserAgent="ZapretPanel/2.1";request.AllowAutoRedirect=false;request.Timeout=request.ReadWriteTimeout=5000;
   using(var response=(HttpWebResponse)request.GetResponse())using(var reader=new StreamReader(response.GetResponseStream())){
    char[] html=new char[2097152];int length=reader.ReadBlock(html,0,html.Length);
    var tags=PageTags(new string(html,0,length));
@@ -48,7 +48,7 @@ partial class PanelApp {
  }
  static Release[] Releases(){
   var request=(HttpWebRequest)WebRequest.Create("https://api.github.com/repos/"+Repo+"/releases?per_page=30");
-  request.AllowAutoRedirect=false;request.Method="GET";request.UserAgent="ZapretPanel/2.0";request.Timeout=request.ReadWriteTimeout=7000;
+  request.AllowAutoRedirect=false;request.Method="GET";request.UserAgent="ZapretPanel/2.1";request.Timeout=request.ReadWriteTimeout=7000;
   try{
    using(var response=(HttpWebResponse)request.GetResponse())using(var stream=new StreamReader(response.GetResponseStream())){
     if(response.StatusCode!=HttpStatusCode.OK)throw new IOException("GitHub не вернул данные релизов.");

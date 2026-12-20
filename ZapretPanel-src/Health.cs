@@ -39,22 +39,18 @@ partial class PanelApp {
  }
  string VerifyFiles(string prefix){
   var bad=new List<string>();
-  using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("components.sha256"))
-  using(var reader=new StreamReader(stream)){
-   string line;
-   while((line=reader.ReadLine())!=null){
-    var a=line.Split(' ');if(!a[0].StartsWith(prefix,StringComparison.Ordinal))continue;
-    string file=PathOf(a[0]);
-    try{
-     if(!File.Exists(file)||(File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0||Digest(file)!=a[1])bad.Add(Path.GetFileName(file));
-    }catch(IOException){bad.Add(Path.GetFileName(file));}catch(UnauthorizedAccessException){bad.Add(Path.GetFileName(file));}
-   }
+  foreach(var pair in componentHashes){
+   if(!pair.Key.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))continue;
+   string file=PathOf(pair.Key);
+   try{
+    if(!File.Exists(file)||(File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0||Digest(file)!=pair.Value)bad.Add(pair.Key);
+   }catch(IOException){bad.Add(pair.Key);}catch(UnauthorizedAccessException){bad.Add(pair.Key);}
   }
   return String.Join(", ",bad);
  }
  async Task VerifyLaunch(string prefix){
   string bad=await Bounded(Task.Run(()=>VerifyFiles(prefix)),10000);
-  if(bad!="")throw new Exception("Файлы отсутствуют или отличаются от комплекта 2.0. Восстановите их из исходного архива.\n\n"+bad);
+  if(bad!="")throw new Exception("Файлы отсутствуют или отличаются от комплекта 2.1. Восстановите их из исходного архива.\n\n"+bad);
  }
  static string ProxyAndPorts(){
   var ip=IPGlobalProperties.GetIPGlobalProperties();
@@ -64,8 +60,8 @@ partial class PanelApp {
  }
  string SafeReport(){
   var version=Convert.ToString(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion","CurrentBuild",""));
-  var b=new StringBuilder("ZapretPanel 2.0   /   Windows x64   "+(Regex.IsMatch(version,@"^\d{4,6}$")?version:"—"));
-  b.AppendLine().AppendLine("Zapret   "+(owned!=null?"панель":current==null?"проверка":current.External?"внешний":"выключен"));
+  var b=new StringBuilder("ZapretPanel 2.1   /   Windows x64   "+(Regex.IsMatch(version,@"^\d{4,6}$")?version:"—"));
+  b.AppendLine().AppendLine("Ядро   "+EngineName+(modern?"  ·  YouTube WS "+wsMode:"")).AppendLine("Zapret   "+(owned!=null?"панель":current==null?"проверка":current.External?"внешний":"выключен"));
   string key=owned==null?Selected:running;
   if(key!=null&&Regex.IsMatch(key,@"^general( \((ALT\d{0,2}|EXP|SIMPLE FAKE( ALT[23]?)?|FAKE TLS AUTO( ALT[23]?)?)\))?$"))b.AppendLine("Профиль   "+Original(key));
   b.AppendLine("Happ   "+(current==null?"—":current.Vpn.ToString()));
@@ -124,13 +120,13 @@ partial class PanelApp {
   };
   var local=new StackPanel();panel.Children.Add(PanelCard(local));
   var inspect=AiButton("Проверить систему");inspect.HorizontalAlignment=HorizontalAlignment.Left;local.Children.Add(inspect);
-  var details=AiLabel("Сверка файлов с комплектом 2.0, проверка локального порта DNS, прокси и состояния туннеля.");
+  var details=AiLabel("Сверка файлов с комплектом 2.1, проверка локального порта DNS, прокси и состояния туннеля.");
   details.Margin=new Thickness(0,12,0,0);local.Children.Add(details);
   inspect.Click+=async delegate{
    inspect.IsEnabled=false;details.Text="Проверяем компоненты…";
    try{
     string bad=await Bounded(Task.Run(()=>VerifyFiles("")),12000);
-    lastComponents=bad==""?"6 из 6 совпадают":"отличаются или отсутствуют   "+bad;
+    lastComponents=bad==""?componentHashes.Count+" из "+componentHashes.Count+" совпадают":"отличаются или отсутствуют   "+bad;
     details.Text=lastComponents+"\n"+await Bounded(Task.Run(()=>ProxyAndPorts()),5000)+"\nHapp   ·   "+
      (current==null?"нет данных":current.Vpn==VPN.On?"активен":current.Vpn==VPN.Pending?"Xray без туннеля":"отключён")+
      "      /      AI DNS   ·   "+aiInfo;

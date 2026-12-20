@@ -49,7 +49,7 @@ partial class PanelApp {
  }
  void Toggle(){Switch(false);}
  async void Switch(bool happButton){
-  if(recovering||aiBusy||aiBox!=null||switching||comparing||probing||dialog!=null||settings!=null)return;
+  if(changingEngine||recovering||aiBusy||aiBox!=null||switching||comparing||probing||dialog!=null||settings!=null)return;
   if(!happButton&&owned==null&&!AdminPage("home"))return;
   if(happButton&&!client.Found){SettingsWindow();return;}
   bool restoreHapp=false;string message=null;
@@ -72,8 +72,8 @@ partial class PanelApp {
     Note("Туннель Happ активен.");return;
    }
    if(!happButton){
-    await VerifyLaunch("bin");Arguments(Selected);
-    if(!File.Exists(PathOf(@"bin\winws.exe")))throw new Exception("Нет winws.exe");
+    await VerifyLaunch(EnginePrefix);Arguments(Selected);
+    if(!File.Exists(EngineProgram))throw new Exception("Нет "+EngineExe);
 
    }
    if(vpn==VPN.On){
@@ -86,7 +86,7 @@ partial class PanelApp {
    }
    await Bounded(Task.Run(()=>{RequireFree();return true;}),5000);
    Save();
-   Log("zapret-on");transition="zapret-on";Note("Запускаем Zapret  ·  "+Short(saved));Modes();StartProcess(PathOf(@"bin\winws.exe"),Arguments(saved),PathOf("bin"));
+   Log("zapret-on");transition="zapret-on";Note("Запускаем Zapret  ·  "+Short(saved));Modes();StartEngine(Arguments(saved));
    running=saved;
    await Task.Delay(1500);
    if(owned==null||owned.HasExited){Stop();throw new Exception("Zapret завершился сразу после запуска.");}
@@ -120,16 +120,17 @@ partial class PanelApp {
     Note(msg);tray.ShowBalloonTip(3500,"Zapret",msg,Forms.ToolTipIcon.Info);
    }catch(Exception ex){Note(ex.Message);}
   }
-  bool on=owned!=null,other=!on&&current!=null&&current.External,locked=switching||probing||comparing||aiBusy||recovering;
+  bool on=owned!=null,other=!on&&current!=null&&current.External,locked=changingEngine||switching||probing||comparing||aiBusy||recovering;
   Btn("ai").IsEnabled=Btn("dnsTile").IsEnabled=!locked;
   ShowSuggestion();
   string status=switching?"Переключение…":other&&connected?"Два режима":other?"Внешний winws":on?"Zapret активен":connected?"Happ активен":waiting?"Проверка Xray":"Отключено";
+  Btn("engineLink").Content=EngineName+"   ▾";Btn("engineLink").ToolTip=EngineExe+(modern?"   ·   YouTube WS   "+wsMode:"");
   var h=Btn("happ");
   power.Tag=transition=="zapret-off"?"Остановка…":transition=="zapret-on"?"Запуск…":on||other?"Включён":"Выключен";
   power.CommandParameter=other?"Внешний процесс":Short((on?running:Selected)??"general");
   h.Tag=transition=="happ-off"?"Отключение…":transition=="happ-on"?"Запуск…":connected?"Включён":waiting?"Проверка…":client.Found?"Выключен":"Не установлен";
   h.CommandParameter=!client.Found?"Настроить":waiting?"Xray":"VPN-туннель";
-  string reason=recovering?"Восстанавливаем подключение…":aiBusy?aiInfo:switching?(transition==null?"Проверяем подключение…":null):probing?"Идёт проверка доступности":comparing?"Идёт сравнение профилей":
+  string reason=changingEngine?"Проверяем файлы выбранного ядра…":recovering?"Восстанавливаем подключение…":aiBusy?aiInfo:switching?(transition==null?"Проверяем подключение…":null):probing?"Идёт проверка доступности":comparing?"Идёт сравнение профилей":
    current==null?"Состояние сети уточняется. Проверка повторится автоматически.":other?"Остановите внешний winws для управления из панели":waiting?"Xray активен без туннеля. Проверьте адаптер в настройках Happ.":null;
   var hint=Label("modeHint");
   if(hint.Text!=(reason??"")){hint.Text=reason??"";Log("controls "+(reason??"ready"));}
@@ -157,7 +158,7 @@ partial class PanelApp {
   Btn("settings").IsEnabled=!locked;Btn("probe").IsEnabled=!locked;
   Btn("compare").IsEnabled=!locked;
   if(switching){Btn("save").IsEnabled=false;undo.IsEnabled=false;hide.IsEnabled=false;}
-  else if(!hide.IsEnabled){hide.IsEnabled=true;Btn("save").IsEnabled=Selected!=saved||hide.IsChecked!=savedHide;undo.IsEnabled=File.Exists(config+".bak");}
+  else if(!hide.IsEnabled){hide.IsEnabled=true;Btn("save").IsEnabled=Selected!=saved||hide.IsChecked!=savedHide;undo.IsEnabled=File.Exists(ProfileSettings+".bak");}
  }
  void TestControls(){
   var stalled=new TaskCompletionSource<bool>();
