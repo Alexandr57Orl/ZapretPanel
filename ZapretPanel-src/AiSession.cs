@@ -121,6 +121,7 @@ partial class PanelApp {
   }
   if(aiDirty)status="Проверьте правила DNS. Нажмите «Восстановить» в AI DNS.";
   aiBusy=false;AiStatus(status);
+  if(!closed&&!switching&&!recovering&&!quitting)RefreshServices();
   if(!closed){Modes();Schedule();}
   if(!success||aiDirty)Note(status);
   return success;

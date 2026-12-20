@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 using System.Reflection;
 
 [assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.2")]
 
 partial class PanelApp {
  string page="home";
@@ -25,6 +25,18 @@ partial class PanelApp {
  FrameworkElement gamesBody;
  Action leaveAi;
  void TestV2(){
+  string denied="DNS 42 мс   /   "+HttpStatus(403);
+  if(ShortProbe(denied,183)!="HTTP 403 · 183 мс"||!Advice(denied).Contains("браузере")||ProbeColor(denied)!="#FFCA80"||
+     Advice("DNS 403 мс   /   HTTP 200").Contains("отклонил")||
+     ShortProbe(HttpStatus(200),127)!="Доступен · 127 мс"||ShortProbe(HttpStatus(302),81)!="Переход · 81 мс"||
+     ShortProbe("DNS · адрес не найден",4500)!="Ошибка DNS"||
+     ShortProbe("DNS 1 мс   /   ошибка TLS",21)!="Ошибка TLS"||
+     PickProvider(new[]{new ProviderResult{Status=403}})!=null)throw new Exception("HTTP status semantics");
+  var custom=new[]{"discord.com","www.youtube.com","example.org","telegram.org"};
+  if(ResolveServices(custom,new[]{"claude.ai","gemini.google.com"})[2]!="claude.ai"||
+     ResolveServices(custom,null)[2]!="example.org"||ResolveServices(defaultsHosts,null)[2]!="chatgpt.com")
+   throw new Exception("Service selection");
+  Console.WriteLine("403, DNS timing, HTTPS, TLS, service selection and provider handling OK");
   if(PickProvider(new[]{new ProviderResult{Index=1,Success=1,Elapsed=5},new ProviderResult{Index=2,Success=2,Elapsed=35}}).Index!=2||PickProvider(new[]{new ProviderResult()})!=null)throw new Exception("Provider ranking");
   if(InternetAddress(System.Net.IPAddress.Loopback)||InternetAddress(System.Net.IPAddress.Parse("192.168.10.1")))throw new Exception("Local address");
   Remember("secret 192.0.2.1 / token");if(SafeReport().Contains("secret"))throw new Exception("Report privacy");
@@ -145,7 +157,7 @@ partial class PanelApp {
   Label("suggestion").Text=best==null?"Подбор для этой сети":"Рекомендуем  ·  "+Short(best.Name);
   Label("suggestionInfo").Text=best==null?"Сравните профили для текущего подключения.":Rate(best,0)+"% успешных запросов   ·   "+best.Median+" мс   ·   за 48 ч";
   Btn("recommend").Content=best==null?"Сравнить":recommended==saved?"Выбран":"Сохранить";
-  Btn("recommend").IsEnabled=!switching&&!probing&&!comparing&&!recovering&&!aiBusy&&(best==null||recommended!=saved);
+  Btn("recommend").IsEnabled=!switching&&!comparing&&!recovering&&!aiBusy&&(best==null||recommended!=saved);
  }
  static StackPanel Section(string heading,string description){
   var box=new StackPanel();

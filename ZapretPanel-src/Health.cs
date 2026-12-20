@@ -95,7 +95,8 @@ partial class PanelApp {
  }
  static string Advice(string result){
   if(result.Contains("TLS"))return "Проверьте системное время, сертификаты и фильтрацию HTTPS.";
-  if(result.Contains("403")||result.Contains("451"))return "Сервер отклонил запрос. Проверьте сайт в браузере и сравните результат при отключённом VPN.";
+  if(result.Contains("HTTP 403"))return "Сервер отклонил запрос панели без входа. Откройте сайт в браузере. Код 403 сам по себе не указывает на сбой DNS.";
+  if(result.Contains("HTTP 451"))return "Сервер отклонил запрос. Проверьте сайт в браузере и сравните результат при отключённом VPN.";
   if(result.Contains("HTTP 2")||result.Contains("HTTP 3"))return "Сервер отвечает. Если вкладка показывает ошибку, перезапустите браузер и проверьте его настройки DNS.";
   if(!result.Contains(" / "))return "Проверьте сеть и DNS. Если включён AI DNS, попробуйте другого провайдера.";
   return "Проверьте настройки прокси, VPN и доступность сервиса. Проверка выполняет запрос HEAD без авторизации.";
@@ -143,7 +144,7 @@ partial class PanelApp {
   return Scroll(panel);
  }
  async Task Recover(TextBlock summary){
-  if(recovering||aiBusy||switching||comparing||probing){summary.Text="Дождитесь завершения текущей операции.";return;}
+  if(recovering||aiBusy||switching||comparing){summary.Text="Дождитесь завершения текущей операции.";return;}
   if(!AdminPage("health"))return;
   if(!Notice(w,"Остановить управляемый Zapret, удалить правила AI DNS панели, очистить кэш DNS и проверить HTTPS на chatgpt.com и www.youtube.com? Соединения могут прерваться.","Восстановление","Продолжить"))return;
   recovering=true;++revision;Log("recovery started");Modes();
@@ -162,6 +163,6 @@ partial class PanelApp {
    var tests=await Task.WhenAll(Diagnose("chatgpt.com"),Diagnose("www.youtube.com"));
    summary.Text="Режимы панели выключены.\nChatGPT   "+tests[0]+"\nYouTube   "+tests[1];Log("recovery complete");
   }catch(Exception e){Log("recovery failed");summary.Text="Восстановление не завершено. "+e.Message;}
-  finally{transition=null;recovering=false;current=null;Modes();Update();}
+  finally{transition=null;recovering=false;current=null;Modes();Update();RefreshServices();}
  }
 }

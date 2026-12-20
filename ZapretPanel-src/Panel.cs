@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -256,32 +256,6 @@ partial class PanelApp {
   }
   Modes();TrackAi();
  }
- static string Check(string host){
-  try{
-   var sw=Stopwatch.StartNew();
-   var req=(HttpWebRequest)WebRequest.Create("https://"+host+"/");
-   req.Method="HEAD";req.Timeout=6000;req.ReadWriteTimeout=6000;req.AllowAutoRedirect=false;
-   using(var resp=(HttpWebResponse)req.GetResponse())return "HTTP "+(int)resp.StatusCode+"  ·  "+sw.ElapsedMilliseconds+" мс";
-  }catch(WebException e){
-   using(var resp=e.Response as HttpWebResponse)return resp==null?"Нет ответа":"HTTP "+(int)resp.StatusCode;
-  }catch{return "Ошибка проверки";}
- }
- async Task Probe(){
-  probing=true;
-  try{
-  Modes();
-  Label("probeInfo").Text="Проверяем доступность…";
-  var services=new[]{"discord","youtube","chatgpt","telegramStatus"};
-  var hosts=new[]{"discord.com","www.youtube.com","chatgpt.com","telegram.org"};
-  var results=await Bounded(Task.WhenAll(hosts.Select(host=>Task.Run(()=>Check(host)))),10000);
-  for(int i=0;i<services.Length;i++){
-   var l=Label(services[i]);l.Text=results[i];l.ToolTip=hosts[i]+"  ·  "+results[i];
-   l.Foreground=Color(results[i].StartsWith("HTTP 2")?"#65E1C1":"#FFCA80");
-  }
-  Label("probeInfo").Text=DateTime.Now.ToString("HH:mm:ss")+"   ·   HTTPS через текущую сеть   ·   голос и видео не проверялись";
-  }catch(Exception e){Label("probeInfo").Text="Проверка не завершена. Повторите позже.";Log("probe "+e.GetType().Name);}
-  finally{probing=false;if(!closed)Modes();}
- }
  void Schedule(){
   var next=TimeSpan.FromSeconds(owned!=null||switching||relay!=null||aiPaused?2:w.IsVisible&&w.WindowState!=WindowState.Minimized?4:60);
   if(timer.Interval!=next)timer.Interval=next;
@@ -456,6 +430,14 @@ partial class PanelApp {
   grid.Resources=w.Resources;grid.Background=w.Background;
   System.Windows.Documents.TextElement.SetForeground(grid,w.Foreground);System.Windows.Documents.TextElement.SetFontSize(grid,14);System.Windows.Documents.TextElement.SetFontFamily(grid,w.FontFamily); power.Tag="Выключен";power.CommandParameter=Short(Selected);Btn("happ").Tag="Включён";Btn("happ").CommandParameter="VPN-туннель";Label("net").Text="Ethernet  /  VPN";
   grid.Measure(new Size(956,640));grid.Arrange(new Rect(0,0,956,640));grid.UpdateLayout();if(Ui<DockPanel>("dashboard").ActualHeight<480)throw new Exception("Home does not fit");
+  foreach(string id in serviceIds){
+   var label=Label(id);
+   foreach(int code in new[]{200,302,403,503}){
+    var sample=new TextBlock{Text=ShortProbe(HttpStatus(code),10500),FontFamily=label.FontFamily,FontSize=label.FontSize};
+    sample.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+    if(sample.DesiredSize.Width>label.ActualWidth-32)throw new Exception("Service timing clipped "+id+" "+label.ActualWidth);
+   }
+  }
   grid.Measure(new Size(1020,690));grid.Arrange(new Rect(0,0,1020,690));grid.UpdateLayout();Reveal();grid.UpdateLayout();
 
   var image=new System.Windows.Media.Imaging.RenderTargetBitmap(1020,690,96,96,PixelFormats.Pbgra32);

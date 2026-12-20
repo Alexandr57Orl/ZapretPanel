@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using Forms=System.Windows.Forms;
 
 partial class PanelApp {
- bool switching,probing;string transition;int highlighted=-1;
+ bool switching;string transition;int highlighted=-1;
  Forms.ToolStripItem happMenu;
  enum VPN { Off, Pending, On }
  static async Task WaitState(Func<Task<VPN>> read,VPN target,Func<Task> delay){
@@ -49,7 +49,7 @@ partial class PanelApp {
  }
  void Toggle(){Switch(false);}
  async void Switch(bool happButton){
-  if(changingEngine||recovering||aiBusy||aiBox!=null||switching||comparing||probing||dialog!=null||settings!=null)return;
+  if(changingEngine||recovering||aiBusy||aiBox!=null||switching||comparing||dialog!=null||settings!=null)return;
   if(!happButton&&owned==null&&!AdminPage("home"))return;
   if(happButton&&!client.Found){SettingsWindow();return;}
   bool restoreHapp=false;string message=null;
@@ -108,7 +108,7 @@ partial class PanelApp {
     }catch(Exception ex){message+=" "+ex.Message;Log("recovery "+ex.GetType().Name);}
     transition=null;Note(message);Notice(w,message,"Не удалось переключить режим");
    }
-  }finally{transition=null;switching=false;current=null;poll=null;Modes();Log("switch finished");Update();}
+  }finally{transition=null;switching=false;current=null;poll=null;Modes();Log("switch finished");Update();RefreshServices();}
  }
  void Modes(){
   VPN vpn=current==null?VPN.Off:current.Vpn;
@@ -120,7 +120,7 @@ partial class PanelApp {
     Note(msg);tray.ShowBalloonTip(3500,"Zapret",msg,Forms.ToolTipIcon.Info);
    }catch(Exception ex){Note(ex.Message);}
   }
-  bool on=owned!=null,other=!on&&current!=null&&current.External,locked=changingEngine||switching||probing||comparing||aiBusy||recovering;
+  bool on=owned!=null,other=!on&&current!=null&&current.External,locked=changingEngine||switching||comparing||aiBusy||recovering;
   Btn("ai").IsEnabled=Btn("dnsTile").IsEnabled=!locked;
   ShowSuggestion();
   string status=switching?"Переключение…":other&&connected?"Два режима":other?"Внешний winws":on?"Zapret активен":connected?"Happ активен":waiting?"Проверка Xray":"Отключено";
@@ -130,7 +130,7 @@ partial class PanelApp {
   power.CommandParameter=other?"Внешний процесс":Short((on?running:Selected)??"general");
   h.Tag=transition=="happ-off"?"Отключение…":transition=="happ-on"?"Запуск…":connected?"Включён":waiting?"Проверка…":client.Found?"Выключен":"Не установлен";
   h.CommandParameter=!client.Found?"Настроить":waiting?"Xray":"VPN-туннель";
-  string reason=changingEngine?"Проверяем файлы выбранного ядра…":recovering?"Восстанавливаем подключение…":aiBusy?aiInfo:switching?(transition==null?"Проверяем подключение…":null):probing?"Идёт проверка доступности":comparing?"Идёт сравнение профилей":
+  string reason=changingEngine?"Проверяем файлы выбранного ядра…":recovering?"Восстанавливаем подключение…":aiBusy?aiInfo:switching?(transition==null?"Проверяем подключение…":null):comparing?"Идёт сравнение профилей":
    current==null?"Состояние сети уточняется. Проверка повторится автоматически.":other?"Остановите внешний winws для управления из панели":waiting?"Xray активен без туннеля. Проверьте адаптер в настройках Happ.":null;
   var hint=Label("modeHint");
   if(hint.Text!=(reason??"")){hint.Text=reason??"";Log("controls "+(reason??"ready"));}
@@ -155,7 +155,7 @@ partial class PanelApp {
   if(!switching&&current==null)status="Проверка сети";
   if(tray.Text!="Zapret  ·  "+status)tray.Text="Zapret  ·  "+status;
   profiles.IsEnabled=!switching;Btn("rename").IsEnabled=!switching;
-  Btn("settings").IsEnabled=!locked;Btn("probe").IsEnabled=!locked;
+  Btn("settings").IsEnabled=!locked;Btn("probe").IsEnabled=!locked&&!checkingServices;
   Btn("compare").IsEnabled=!locked;
   if(switching){Btn("save").IsEnabled=false;undo.IsEnabled=false;hide.IsEnabled=false;}
   else if(!hide.IsEnabled){hide.IsEnabled=true;Btn("save").IsEnabled=Selected!=saved||hide.IsChecked!=savedHide;undo.IsEnabled=File.Exists(ProfileSettings+".bak");}
@@ -182,9 +182,9 @@ partial class PanelApp {
    if(power.IsEnabled||Btn("happ").IsEnabled||!Label("modeHint").Text.Contains("Xray"))throw new Exception("Pending state");
    current=new Snapshot{External=true};Modes();
    if(toggle.Enabled||happMenu.Enabled)throw new Exception("External lock");
-   current=new Snapshot();probing=true;Modes();
-   if(power.IsEnabled||Btn("happ").IsEnabled)throw new Exception("Probe lock");
-   probing=false;switching=true;Modes();
+   current=new Snapshot();checkingServices=true;Modes();
+   if(!power.IsEnabled||!Btn("happ").IsEnabled||Btn("probe").IsEnabled)throw new Exception("Probe lock");
+   checkingServices=false;switching=true;Modes();
    if(profiles.IsEnabled||hide.IsEnabled)throw new Exception("Switch lock");
    switching=false;current=null;Modes();
    if(power.IsEnabled||Btn("happ").IsEnabled)throw new Exception("Unknown state");

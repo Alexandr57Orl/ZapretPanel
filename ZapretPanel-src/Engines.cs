@@ -73,7 +73,7 @@ partial class PanelApp {
   box.Children.Add(info);
   pick.SelectionChanged+=delegate{ws.IsEnabled=pick.SelectedIndex==0;info.Text="Для смены ядра нажмите «Применить».";};
   apply.Click+=async delegate{
-   if(owned!=null||switching||trace!=null||probing||comparing||recovering||aiBusy||changingEngine){
+   if(owned!=null||switching||trace!=null||comparing||recovering||aiBusy||changingEngine){
     info.Text="Остановите Zapret и дождитесь завершения активных операций.";return;
    }
    bool next=pick.SelectedIndex==0;string mode=wsModes[ws.SelectedIndex];

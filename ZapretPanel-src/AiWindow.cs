@@ -15,7 +15,8 @@ partial class PanelApp {
   return all.Where(x=>!all.Any(y=>x!=y&&Includes(y,x))).ToArray();
  }
  static string HttpStatus(int code){
-  if(code==403||code==451)return "HTTP "+code+" · доступ ограничен";
+  if(code==403)return "HTTP 403 · проверьте в браузере";
+  if(code==451)return "HTTP "+code+" · доступ ограничен";
   if(code==429)return "HTTP 429 · лимит запросов";
   if(code==401)return "HTTP 401 · нужен вход";
   return "HTTP "+code+(code>=500?" · ошибка сервера":code>=400?" · запрос отклонён":code>=300?" · перенаправление":" · есть ответ");
@@ -98,7 +99,7 @@ partial class PanelApp {
   var slot=new ComboBox{ItemsSource=new[]{"Набор 1","Набор 2","Набор 3"},SelectedIndex=0,Width=132,Margin=new Thickness(0,0,8,0),Padding=new Thickness(10,8,10,8)};
   var remember=AiButton("Запомнить выбор");var useSet=AiButton("Загрузить набор");
   sets.Children.Add(slot);sets.Children.Add(remember);sets.Children.Add(useSet);
-  var hint=AiLabel("Проверка использует текущую сеть и HTTPS без входа. Успешный ответ не гарантирует работу аккаунта. Собственный DNS браузера может обходить правила Windows.");
+  var hint=AiLabel("HTTP 403 означает отказ на запрос панели без входа. Проверьте сайт в браузере. Это не доказывает сбой DNS. Собственный DNS браузера может обходить правила Windows.");
   hint.Margin=new Thickness(0,9,0,0);panel.Children.Add(hint);
   int index=0;bool checking=false,leaving=false;
   Action<int> select=i=>{
@@ -173,7 +174,7 @@ partial class PanelApp {
     if(leaving)return;
     var winner=PickProvider(tests);
     if(winner!=null)select(winner.Index);
-    report.Text=(winner==null?"Нет HTTP 2xx/3xx. Выбор сохранён. ":"Выбран "+dnsNames[winner.Index]+". ")+
+    report.Text=(tests.Any(t=>t.Status==403)?"403 · проверьте в браузере. ":"")+(winner==null?"Нет HTTP 2xx/3xx. Выбор сохранён. ":"Выбран "+dnsNames[winner.Index]+". ")+
      String.Join("   ·   ",tests.Select(t=>t.Description()));
    }catch(Exception e){report.Text=e.Message;}
    finally{checking=false;if(!leaving)paintAi();}
@@ -224,7 +225,7 @@ partial class PanelApp {
  }
  static async Task ShowDiagnosis(TextBlock label,string host){
   label.Text="Проверяем…";label.Text=await Diagnose(host);label.ToolTip=host+"  ·  "+label.Text;
-  label.Foreground=Color(label.Text.Contains("HTTP 2")||label.Text.Contains("HTTP 3")?"#7CE5C6":"#FFCA80");
+  label.Foreground=Color(ProbeColor(label.Text));
  }
  void PreviewAi(DockPanel body){
   System.Windows.Documents.TextElement.SetForeground(body,w.Foreground);

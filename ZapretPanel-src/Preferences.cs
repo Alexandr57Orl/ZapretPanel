@@ -117,6 +117,7 @@ partial class PanelApp {
    }catch(Exception e){Error(e);}
   };
   ReleaseControls(other);
+  ServiceSettings(other);
   var about=new StackPanel();other.Children.Add(PanelCard(about));
   about.Children.Add(AiLabel("Что нового   /   2.1",17,"#F6F6FC"));
   about.Children.Add(AiLabel("Два ядра в одной панели. В zapret2 доступны 24 профиля и выбор режима YouTube WS. Прежнее ядро поддерживает 22 профиля."));
