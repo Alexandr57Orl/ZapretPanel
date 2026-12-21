@@ -54,7 +54,7 @@ partial class PanelApp {
   }
   profiles.SelectedIndex=names.IndexOf(selected);
   loading=false;
-  Dirty();
+  ProfileStatus();
   if(owned!=null)Modes();
  }
  void EditProfile(string key,bool favorite,string title){

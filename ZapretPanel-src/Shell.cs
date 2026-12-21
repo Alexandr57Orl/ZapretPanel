@@ -13,10 +13,6 @@ using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using System.Reflection;
-
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.2")]
 
 partial class PanelApp {
  string page="home";
@@ -76,10 +72,14 @@ partial class PanelApp {
    if(Notice(w,"Запросы выбранных доменов снова будут обрабатываться обычным DNS Windows.","Выключить AI DNS?","Выключить"))await ChangeAi(null,null);
   };
   Btn("recommend").Click+=delegate{
+   if(autoSearch!=null){Toggle();return;}
    if(switching||comparing||recovering)return;
    if(recommended==null){Btn("compare").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));return;}
    int i=names.IndexOf(recommended);if(i<0)return;
-   try{profiles.SelectedIndex=i;Save();Note("Профиль сохранён для следующего запуска.");}catch(Exception e){Error(e);}
+   try{
+    if(profiles.SelectedIndex==i)Save();else profiles.SelectedIndex=i;
+    if(Selected==recommended)Note("Профиль сохранён для следующего запуска.");
+   }catch(Exception e){Error(e);}
   };
   w.PreviewKeyDown+=(s,e)=>{
    if(Keyboard.Modifiers!=ModifierKeys.Control)return;
@@ -135,18 +135,11 @@ partial class PanelApp {
  readonly Dictionary<string,Score> suggestions=new Dictionary<string,Score>();
  void UpdateSuggestions(){
   suggestions.Clear();
-  try{
-   var rows=Reports().Where(p=>File.GetLastWriteTimeUtc(p)>DateTime.UtcNow.AddHours(-48)).OrderByDescending(p=>p).Take(100).SelectMany(ReadScores);
-   foreach(var group in rows.Where(row=>row.Network.StartsWith("Сеть ")).GroupBy(row=>row.Network)){
-    var totals=new Dictionary<string,Score>();
-    foreach(var item in group){
-     if(!totals.ContainsKey(item.Name))totals[item.Name]=new Score{Name=item.Name};
-     Accumulate(totals[item.Name],item);
-    }
-    var winner=totals.Values.Where(s=>s.Ok>0&&names.Contains(s.Name)).OrderByDescending(s=>Rate(s,0)).ThenBy(s=>s.Median).FirstOrDefault();
-    if(winner!=null)suggestions[group.Key]=winner;
-   }
-  }catch(IOException){}catch(UnauthorizedAccessException){}
+  var rows=RecentReports().Take(100).SelectMany(r=>r.Rows);
+  foreach(var group in rows.Where(row=>row.Network.StartsWith("Сеть ")).GroupBy(row=>row.Network)){
+   var winner=Rank(group,0).FirstOrDefault(s=>s.Ok>0);
+   if(winner!=null)suggestions[group.Key]=winner;
+  }
   ShowSuggestion();
  }
  void ShowSuggestion(){
@@ -154,10 +147,31 @@ partial class PanelApp {
   Score best=null;recommended=null;
   if(!String.IsNullOrEmpty(key))suggestions.TryGetValue("Сеть "+key,out best);
   if(best!=null)recommended=best.Name;
-  Label("suggestion").Text=best==null?"Подбор для этой сети":"Рекомендуем  ·  "+Short(best.Name);
-  Label("suggestionInfo").Text=best==null?"Сравните профили для текущего подключения.":Rate(best,0)+"% успешных запросов   ·   "+best.Median+" мс   ·   за 48 ч";
-  Btn("recommend").Content=best==null?"Сравнить":recommended==saved?"Выбран":"Сохранить";
-  Btn("recommend").IsEnabled=!switching&&!comparing&&!recovering&&!aiBusy&&(best==null||recommended!=saved);
+  string selected=Selected;
+  bool match=best!=null&&recommended==selected;
+  bool active=owned!=null&&!comparing&&running==selected;
+  var chosen=Label("chosen");
+  chosen.Text=selected==null?"—":Short(selected);
+  chosen.ToolTip=chosen.Text;
+  Ui<Border>("profileMode").IsEnabled=owned==null&&!switching&&!comparing&&!changingEngine&&!recovering&&!aiBusy;
+  Btn("autoDetails").Visibility=AutoStartProfile?Visibility.Visible:Visibility.Collapsed;
+  if(AutoStartProfile){
+   Label("profileState").Text="Сохранён для ручного запуска";
+   ShowAutoProfile();return;
+  }
+  Label("adviceHeading").Text="Рекомендация для этой сети";
+  Label("profileState").Text=active?"Используется сейчас":selected!=saved?"Выбор не сохранён":"Для следующего запуска";
+  var suggestion=Label("suggestion");
+  suggestion.Text=best==null?"Нет данных за 48 ч":match?"✓  Уже выбран":Short(recommended);
+  suggestion.ToolTip=best==null?null:Short(recommended);
+  var info=Label("suggestionInfo");
+  info.Text=best==null?"Сравните профили, чтобы найти лучший.":Rate(best,0)+"% успешных запросов  ·  "+best.Median+" мс  ·  за 48 ч";
+  info.ToolTip=info.Text;
+  var action=Btn("recommend");
+  action.Visibility=match&&selected==saved?Visibility.Collapsed:Visibility.Visible;
+  action.Content=best==null?"Сравнить":match?"Сохранить":"Выбрать";
+  action.ToolTip=best==null?"Сравнить профили в этой сети":"Сохранить профиль для следующего запуска Zapret";
+  action.IsEnabled=!readingReports&&!changingEngine&&!switching&&!comparing&&!recovering&&!aiBusy;
  }
  static StackPanel Section(string heading,string description){
   var box=new StackPanel();

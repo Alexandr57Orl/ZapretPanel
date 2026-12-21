@@ -27,7 +27,7 @@ partial class PanelApp {
  bool archive;
  readonly List<Record> records=new List<Record>();
  Process owned;
- string running,saved;
+ string running,saved,previousProfile;
  bool savedHide,loading,quitting;
  Forms.NotifyIcon tray;
  Forms.ToolStripItem toggle;
@@ -58,18 +58,34 @@ partial class PanelApp {
    if(DwmSetWindowAttribute(handle,20,ref on,4)!=0)DwmSetWindowAttribute(handle,19,ref on,4);
   };
  }
+ static ImageSource LoadBrand(){
+  using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Brand.xaml")){
+   var mark=(DrawingImage)XamlReader.Load(stream);
+   mark.Freeze();
+   return mark;
+  }
+ }
+ static readonly Lazy<ImageSource> brand=new Lazy<ImageSource>(LoadBrand);
  PanelApp(string dir,string file) {
   root=dir;config=file;ReadAppearance();Discover();
   using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
   using(var reader=new StreamReader(stream))w=(Window)XamlReader.Parse(Regex.Replace(reader.ReadToEnd(),"#[a-fA-F0-9]{6}",m=>Tint(m.Value)));
+  w.Resources["ControlWeight"]=light?FontWeights.Normal:FontWeights.SemiBold;
+  Ui<Image>("brandMark").Source=brand.Value;
   Dark(w);profiles=Ui<ListBox>("profiles");history=Ui<ListBox>("history");hide=Ui<CheckBox>("hide");
   power=Btn("power");undo=Btn("undo");
   ReadEngine();names=EngineNames(modern).ToList();
   if(names.Count==0) throw new Exception("Поместите программу рядом с general.bat.");
 
   Label("count").Text=names.Count.ToString();
-  profiles.SelectionChanged+=delegate{Label("chosen").Text="Профиль  ·  "+Short(Selected??"general");ShowHistory();Dirty();if(owned==null)power.CommandParameter=Short(Selected??"general");};
-  hide.Click+=delegate{Dirty();};
+  profiles.SelectionChanged+=delegate{
+   if(!loading&&Selected!=null&&Selected!=saved){
+    try{Save();}
+    catch(Exception e){profiles.SelectedIndex=names.IndexOf(saved);Error(e);return;}
+   }
+   ShowSuggestion();ShowHistory();
+   if(owned==null)power.CommandParameter=AutoStartProfile?"Автоподбор":Short(Selected??"general");
+  };
   monitor.Tick+=async delegate{await MeasureGame();};
   Shell();
   Btn("settings").Click+=delegate{SettingsWindow();};
@@ -77,28 +93,35 @@ partial class PanelApp {
   Btn("compare").Click+=delegate{if(!Btn("compare").IsEnabled)return;if(trace!=null){Notice(w,"Остановите игровые замеры перед сравнением профилей.");return;}CompareWindow();};
   Btn("happ").Click+=delegate{Switch(true);};
   power.Click+=delegate{Toggle();};
-  Btn("save").Click+=delegate{try{Save();}catch(Exception e){Error(e);}};
-  undo.Click+=delegate{try{Restore();}catch(Exception e){Error(e);}};
-  Btn("source").Click+=delegate{archive=!archive;ReadHistory();};
-  Btn("refresh").Click+=delegate{ReadHistory();};
+  undo.Click+=delegate{
+   if(previousProfile==null)return;
+   profiles.SelectedIndex=names.IndexOf(previousProfile);
+   Reveal();
+  };
+  Btn("source").Click+=delegate{archive=!archive;ShowRecords();};
+  Btn("refresh").Click+=async delegate{await RefreshReports();};
   Btn("telegram").Click+=async delegate{
    Btn("telegram").IsEnabled=false;
    try{await VerifyLaunch("utils");DesktopShell().ShellExecute(Path.Combine(root,"utils","TelegramPanel.exe"),"",Path.Combine(root,"utils"),"open",1);}
    catch(Exception e){Notice(w,e.Message,"Telegram");}finally{Btn("telegram").IsEnabled=true;}
   };
   Btn("probe").Click+=async delegate{await Probe();};
-  ProfileControls();Cleanup();Load();ReadHistory();w.Loaded+=delegate{Reveal();Update();};
+  ProfileControls();Load();
+  w.Loaded+=async delegate{Reveal();Update();await RefreshReports();};
  }
  void Reveal(){
   profiles.UpdateLayout();
   var item=profiles.ItemContainerGenerator.ContainerFromIndex(profiles.SelectedIndex) as ListBoxItem;
   if(item!=null)item.BringIntoView();
  }
- void Dirty(){
-  if(loading)return;
-  Btn("save").IsEnabled=Selected!=saved || hide.IsChecked!=savedHide;
-  undo.IsEnabled=File.Exists(ProfileSettings+".bak");
-  Note(Btn("save").IsEnabled?"Есть изменения. Выбранный профиль применяется при следующем запуске.":"Профиль для запуска  ·  "+Short(saved));
+ void ProfileStatus(){
+  bool canUndo=previousProfile!=null&&previousProfile!=Selected&&names.Contains(previousProfile);
+  undo.Visibility=canUndo?Visibility.Visible:Visibility.Collapsed;
+  if(canUndo){
+   Label("undoLabel").Text="Вернуть «"+Short(previousProfile)+"»";
+   undo.ToolTip=Label("undoLabel").Text+" для следующего запуска Zapret";
+  }
+  Note((AutoStartProfile?"Ручной профиль  ·  ":"Профиль для запуска  ·  ")+Short(Selected??saved));
  }
  string[] Settings(string file){
   var lines=File.ReadAllLines(file);
@@ -118,34 +141,57 @@ partial class PanelApp {
   names.Remove(saved);names.Insert(0,saved);
   originalOrder=names.ToArray();
   try{ReadLibrary();}catch(Exception e){warning=e.Message;}
-  hide.IsChecked=savedHide;Populate(saved);
+  previousProfile=null;hide.IsChecked=savedHide;Populate(saved);
   if(warning!=null)Note(warning);
  }
- void Save(){
-  if(Selected==null)return;
+ void Save(bool trayOnly=false){
+  string choice=trayOnly?saved:Selected;
+  if(choice==null)return;
   Directory.CreateDirectory(Path.GetDirectoryName(ProfileSettings));
   if(!File.Exists(ProfileSettings))File.WriteAllLines(ProfileSettings,new[]{saved,savedHide?"1":"0"});
-  if(Selected!=saved || hide.IsChecked!=savedHide){
+  if(choice!=saved || hide.IsChecked!=savedHide){
    string temp=ProfileSettings+"."+Guid.NewGuid()+".tmp";
    try{
-    File.WriteAllLines(temp,new[]{Selected,hide.IsChecked==true?"1":"0"});
+    File.WriteAllLines(temp,new[]{choice,hide.IsChecked==true?"1":"0"});
     File.Replace(temp,ProfileSettings,ProfileSettings+".bak");
    }finally{if(File.Exists(temp))File.Delete(temp);}
   }
-  saved=Selected;savedHide=hide.IsChecked==true;Dirty();ShowSuggestion();
+  if(choice!=saved)previousProfile=saved;
+  saved=choice;savedHide=hide.IsChecked==true;ProfileStatus();ShowSuggestion();
  }
- void Restore(){
-  var lines=Settings(ProfileSettings+".bak");
-  profiles.SelectedIndex=names.IndexOf(lines[0]);hide.IsChecked=lines[1]=="1";Save();profiles.ScrollIntoView(profiles.SelectedItem);
-  Note("Восстановлены профиль и режим сворачивания. Работающий процесс не изменён.");
+ int historyVersion;
+ bool readingReports;
+ async Task RefreshReports(){
+  int version=++historyVersion;
+  var dir=ReportDir;
+  var allowed=new HashSet<string>(names);
+  readingReports=true;Btn("refresh").IsEnabled=false;
+  if(tray!=null)Modes();
+  try{
+   var reports=await Task.Run(()=>LoadReports(dir,allowed));
+   if(!closed&&version==historyVersion)ApplyReports(reports);
+  }catch(Exception e){if(!closed&&version==historyVersion)Note(e.Message);}
+  finally{
+   if(!closed&&version==historyVersion){
+    readingReports=false;Btn("refresh").IsEnabled=true;
+    if(tray!=null)Modes();
+   }
+  }
  }
  void ReadHistory(){
-  UpdateSuggestions();records.Clear();
+  ApplyReports(LoadReports(ReportDir,new HashSet<string>(names)));
+ }
+ void ApplyReports(List<SavedComparison> reports){
+  reportCache=reports;
+  UpdateSuggestions();ShowRecords();
+ }
+ void ShowRecords(){
+  records.Clear();
   try{
    if(!archive){
-    foreach(string file in Reports().Where(p=>File.GetLastWriteTimeUtc(p)>DateTime.UtcNow.AddHours(-48)).OrderByDescending(p=>p).Take(100)){
-     string when=File.GetLastWriteTime(file).ToString("dd.MM.yy HH:mm");
-     foreach(var score in ReadScores(file)){
+    foreach(var report in RecentReports().Take(100)){
+     string when=report.Utc.ToLocalTime().ToString("dd.MM.yy HH:mm");
+     foreach(var score in report.Rows){
       records.Add(new Record{Name=score.Name,Date=when,Ok=score.Ok,Err=8-score.Ok,Skip=score.Discord,Ping=score.Youtube,Fail=score.Failed?1:0});
      }
     }
@@ -167,6 +213,11 @@ partial class PanelApp {
  void ShowHistory(){
   history.Items.Clear();
   var rows=records.Where(x=>x.Name==Selected).ToList();
+  bool empty=rows.Count==0;
+  history.Visibility=Ui<StackPanel>("historySummary").Visibility=empty?Visibility.Collapsed:Visibility.Visible;
+  Ui<StackPanel>("emptyHistory").Visibility=empty?Visibility.Visible:Visibility.Collapsed;
+  Label("emptyProfile").Text=Short(Selected??"")+"  ·  Нет тестов";
+  Label("emptyHint").Text=archive?"В архиве service.bat нет результатов для этого профиля. Перейдите в «Тесты панели».":"За последние 48 часов результатов нет. Нажмите «Сравнить профили», чтобы запустить тест.";
   Label("origin").Text=archive?"Архив service.bat  ·  до 100 тестов":"Панель  ·  последние 48 ч  ·  до 100 тестов";
   Btn("source").Content=archive?"Тесты панели":"Архив service.bat";
   Label("col3").Text=archive?"Пропуск":"Discord";
@@ -243,11 +294,13 @@ partial class PanelApp {
    var state=await Inspect();
    if(ticket!=revision||closed||switching||comparing)return;
    if(current==null||current.Vpn!=state.Vpn||current.External!=state.External)Log("state vpn="+state.Vpn+" winws="+state.External+" owned="+(owned!=null));
+   string before=CurrentNetwork;
    TrackNetwork(state);current=state;
+   if(before!=CurrentNetwork)UpdatePlan();
    Label("net").Text=state.Network;Label("net").ToolTip=state.Network;
   }catch(Exception e){
    if(ticket!=revision||closed)return;
-   current=null;Note(e.Message);Log("poll "+e.GetType().Name);
+   current=null;UpdatePlan();Note(e.Message);Log("poll "+e.GetType().Name);
   }
   if(!switching && owned!=null && owned.HasExited){
    string reason=EngineExe+" завершился. Код "+owned.ExitCode+". Проверьте драйвер и профиль.";
@@ -284,15 +337,15 @@ partial class PanelApp {
     pick.Checked=Selected==profile;
     pick.Click+=delegate{
      if(comparing||switching||recovering||aiBusy||dialog!=null)return;
-     profiles.SelectedIndex=names.IndexOf(profile);Reveal();Show();
-     Note("Выбран профиль "+Short(profile)+". Применится при следующем запуске.");
+     profiles.SelectedIndex=names.IndexOf(profile);Reveal();Show();if(Selected!=profile)return;
+     Note(AutoStartProfile?"Ручной профиль  ·  "+Short(profile)+". Автоподбор включён.":"Выбран профиль "+Short(profile)+". Применится при следующем запуске.");
     };
     quick.DropDownItems.Add(pick);
    }
    quick.Enabled=quick.DropDownItems.Count>0&&!switching&&!comparing&&dialog==null;
   };
   tray.ContextMenuStrip=menu;tray.DoubleClick+=delegate{Show();};
-  w.Closing+=(s,e)=>{if(changingEngine||switching||aiBusy||recovering){e.Cancel=true;quitting=false;return;}
+  w.Closing+=(s,e)=>{if(changingEngine||switching||aiBusy||recovering){if(autoSearch!=null)autoSearch.Cancel();e.Cancel=true;quitting=false;return;}
    if(comparing){e.Cancel=true;quitting=false;cancellation.Cancel();return;}
    if(!quitting && hide.IsChecked==true){e.Cancel=true;w.Hide();tray.ShowBalloonTip(2000,"Zapret","Панель доступна в трее. Двойной щелчок открывает окно.",Forms.ToolTipIcon.Info);return;}
    if(policy!=null){e.Cancel=true;ExitAi();return;}
@@ -390,7 +443,8 @@ partial class PanelApp {
   var modal=new Window{Title="Тест",Height=300,Content=new Grid()};Frame(modal);
   StartProcess(Path.Combine(Environment.SystemDirectory,"ping.exe"),"-n 10 127.0.0.1",Environment.SystemDirectory);
   if(owned.HasExited)throw new Exception("Test process failed");
-  Stop();
+  StopOwnedAsync().GetAwaiter().GetResult();
+  if(owned!=null)throw new Exception("Async stop");
   foreach(string name in names)Arguments(name);
   archive=true;ReadHistory();Console.WriteLine("Profiles "+names.Count+" records "+records.Count);
   TestDiscovery();
@@ -399,7 +453,21 @@ partial class PanelApp {
   var partialResult=Evaluate(names[2],new List<int>{1,1,-1,1,1,1,1,-1});
   scores=SortResults(new[]{good,faster,partialResult});
   if(scores[0]!=faster||scores[1]!=good||good.Median!=45||partialResult.Youtube!=2||partialResult.Discord!=4)throw new Exception("Invalid ranking");
-  current.Key="TEST";StoreReport("Сеть TEST");archive=false;ReadHistory();if(recommended!=faster.Name)throw new Exception("Recommendation");current.Key="another";ShowSuggestion();if(recommended!=null)throw new Exception("Network mismatch");if(records.Count!=3)throw new Exception("Panel history");archive=true;ReadHistory();progress=new TextBlock();LastReport();
+  current.Key="TEST";StoreReport("Сеть TEST",scores);archive=false;
+  TestComparisonPlans();
+  TestAutoProfile();
+  ReadHistory();
+  if(recommended!=faster.Name)throw new Exception("Recommendation");
+  var action=Btn("recommend");
+  profiles.SelectedIndex=1;
+  if(saved!=faster.Name||Settings(ProfileSettings)[0]!=saved)throw new Exception("Profile autosave");
+  if(action.Visibility!=Visibility.Collapsed)throw new Exception("Duplicate recommendation");
+  profiles.SelectedIndex=0;
+  if((string)action.Content!="Выбрать"||action.Visibility!=Visibility.Visible)throw new Exception("Alternative recommendation");
+  Save();
+  current.Key="another";ShowSuggestion();
+  if(recommended!=null||(string)action.Content!="Сравнить")throw new Exception("Network mismatch");
+  if(records.Count!=3)throw new Exception("Panel history");archive=true;ReadHistory();progress=new TextBlock();LastReport();
   if(scores.Count!=3||scores[0].Name!=faster.Name)throw new Exception("Report mismatch");
   new NetworkView(this,true).Test();TestRating();TestModes();Games(true);CompareWindow(true);Console.WriteLine("Ranking and CSV OK");
   string tests=ReportDir;
@@ -417,11 +485,14 @@ partial class PanelApp {
   var reports=Reports();
   if(reports.Count!=1 || DeleteReports(reports)!=1 || Reports().Count!=0 ||
      !File.Exists(keep)||!File.Exists(oldReport))throw new Exception("Manual cleanup failed");
-  LastReport();Report();
-  if(scores.Count!=0||choose.IsEnabled)throw new Exception("Stale rating");
+  ReadHistory();LastReport();Report();
+  if(scores.Count!=0||choose.IsEnabled||suggestions.Count!=0||reportCache.Count!=0)throw new Exception("Stale rating");
   Console.WriteLine("Manual cleanup and empty ranking OK");
-  var old=Selected;profiles.SelectedIndex=(profiles.SelectedIndex+1)%names.Count;Save();Restore();
-  if(Selected!=old)throw new Exception("Restore failed");
+  var old=Selected;profiles.SelectedIndex=(profiles.SelectedIndex+1)%names.Count;
+  hide.IsChecked=!savedHide;Save(true);
+  bool traySetting=savedHide;
+  undo.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+  if(Selected!=old||saved!=old||savedHide!=traySetting||Settings(ProfileSettings)[0]!=old)throw new Exception("Profile undo failed");
   TestLibrary();
   var exported=ExportPrefs();ValidatePrefs(exported);ApplyPrefs(exported);if(!exported.SequenceEqual(ExportPrefs()))throw new Exception("Preferences round trip");
   Navigate("home");
@@ -445,7 +516,8 @@ partial class PanelApp {
   var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();
   encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
   using(var f=File.Create("preview.png"))encoder.Save(f);
-  Ui<Grid>("profilePage").Visibility=Visibility.Visible;Ui<DockPanel>("dashboard").Visibility=Visibility.Collapsed;grid.UpdateLayout();if(history.ActualHeight<40)throw new Exception("History does not fit");
+  Navigate("library");grid.UpdateLayout();
+  if((history.Items.Count==0?Ui<StackPanel>("emptyHistory").ActualHeight:history.ActualHeight)<40)throw new Exception("History does not fit");
   profiles.IsEnabled=false;power.IsEnabled=false;Btn("happ").IsEnabled=false;
   power.Tag="Запуск…";Btn("happ").Tag="Выключен";
   grid.UpdateLayout();

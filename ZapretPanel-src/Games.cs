@@ -32,7 +32,13 @@ partial class PanelApp {
   if(games!=null && sessionStart!=default(DateTime) && now-sessionStart>=TimeSpan.FromHours(48)){
    seen.Clear();samples.Clear();servers.Items.Clear();measurements.Items.Clear();sessionStart=now;
   }
-  try{if(DeleteReports(Reports().Where(path=>File.GetLastWriteTimeUtc(path)<=now.AddHours(-48)))>0&&!archive)ReadHistory();}
+  try{
+   DateTime cutoff=now.AddHours(-48);
+   DeleteReports(Reports(cutoff));
+   if(reportCache.RemoveAll(r=>r.Utc<=cutoff)>0){
+    UpdateSuggestions();UpdatePlan();if(!archive)ShowRecords();
+   }
+  }
   catch(IOException){}catch(UnauthorizedAccessException){}
  }
  class AppItem {

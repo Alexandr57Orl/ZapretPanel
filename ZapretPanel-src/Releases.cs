@@ -14,7 +14,7 @@ using System.Web.Script.Serialization;
 partial class PanelApp {
  const string Repo="Alexandr57Orl/ZapretPanel";
  const string ReleasePage="https://github.com/"+Repo+"/releases";
- const string BuildTag="v2.1.0-beta.1";
+ const string BuildTag="v"+BuildInfo.Version;
  public class Asset { public string name{get;set;} public string digest{get;set;} }
  public class Release {
   public string tag_name{get;set;}

@@ -60,7 +60,7 @@ partial class PanelApp {
  }
  string SafeReport(){
   var version=Convert.ToString(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion","CurrentBuild",""));
-  var b=new StringBuilder("ZapretPanel 2.1   /   Windows x64   "+(Regex.IsMatch(version,@"^\d{4,6}$")?version:"—"));
+  var b=new StringBuilder("ZapretPanel "+BuildTag+"   /   Windows x64   "+(Regex.IsMatch(version,@"^\d{4,6}$")?version:"—"));
   b.AppendLine().AppendLine("Ядро   "+EngineName+(modern?"  ·  YouTube WS "+wsMode:"")).AppendLine("Zapret   "+(owned!=null?"панель":current==null?"проверка":current.External?"внешний":"выключен"));
   string key=owned==null?Selected:running;
   if(key!=null&&Regex.IsMatch(key,@"^general( \((ALT\d{0,2}|EXP|SIMPLE FAKE( ALT[23]?)?|FAKE TLS AUTO( ALT[23]?)?)\))?$"))b.AppendLine("Профиль   "+Original(key));

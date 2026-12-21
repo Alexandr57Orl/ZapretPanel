@@ -29,6 +29,26 @@ partial class PanelApp {
   shortcut=Option("Показать панель по Ctrl + Alt + Z из любого приложения",prefs.Contains("hotkey"));
   alerts=Option("Уведомлять при потере сетевого шлюза",prefs.Contains("alerts"));
   autoChoice=Option("При смене сети выбирать рекомендованный профиль до запуска Zapret",prefs.Contains("suggest"));
+  autoStartProfile=Ui<RadioButton>("autoStartProfile");
+  manualStartProfile=Ui<RadioButton>("manualStartProfile");
+  var selectedMode=prefs.Contains("autotest")?autoStartProfile:manualStartProfile;
+  selectedMode.IsChecked=true;
+  SetupAutoDetails();
+  autoChoice.IsEnabled=!AutoStartProfile;
+  RoutedEventHandler changeMode=(sender,e)=>{
+   if(sender==selectedMode)return;
+   if(!SaveDesktop()){selectedMode.IsChecked=true;return;}
+   selectedMode=(RadioButton)sender;
+   autoChoice.IsEnabled=!AutoStartProfile;
+   if(AutoStartProfile&&Selected!=saved){
+    loading=true;
+    try{profiles.SelectedIndex=names.IndexOf(saved);}finally{loading=false;}
+   }
+   Modes();
+   Note(AutoStartProfile?"При запуске проверим Discord и YouTube без системного прокси.":"Ручной запуск  ·  "+Short(Selected));
+  };
+  manualStartProfile.Click+=changeMode;
+  autoStartProfile.Click+=changeMode;
   var startup=Option("Запускать в трее при входе в Windows",false);
   group.Children.Add(startup);group.Children.Add(shortcut);group.Children.Add(alerts);group.Children.Add(autoChoice);
   try{
@@ -49,11 +69,12 @@ partial class PanelApp {
   shortcut.Click+=delegate{SetShortcut();SaveDesktop();};
   alerts.Click+=delegate{SaveDesktop();};autoChoice.Click+=delegate{SaveDesktop();};
  }
- void SaveDesktop(){
+ bool SaveDesktop(){
   try{
    Directory.CreateDirectory(Path.GetDirectoryName(config));
-   File.WriteAllText(AiPath("desktop.ini"),(shortcut.IsChecked==true?"hotkey ":"")+(alerts.IsChecked==true?"alerts ":"")+(autoChoice.IsChecked==true?"suggest":""));
-  }catch(Exception e){Error(e);}
+   File.WriteAllText(AiPath("desktop.ini"),(shortcut.IsChecked==true?"hotkey ":"")+(alerts.IsChecked==true?"alerts ":"")+(autoChoice.IsChecked==true?"suggest ":"")+(AutoStartProfile?"autotest":""));
+   return true;
+  }catch(Exception e){Error(e);return false;}
  }
  void SetShortcut(){
   if(hotkeyRegistered)UnregisterHotKey(shellHandle,ShortcutId);
@@ -84,9 +105,12 @@ partial class PanelApp {
   if(before.Key!=state.Key){
    Label("traffic").Text="Сеть изменилась   ·   ожидаем замер";
    Score choice;
-   if(autoChoice.IsChecked==true&&owned==null&&!state.External&&state.Vpn==VPN.Off&&
+   if(!AutoStartProfile&&autoChoice.IsChecked==true&&owned==null&&!state.External&&state.Vpn==VPN.Off&&
       Selected==saved&&!aiBusy&&dialog==null&&settings==null&&suggestions.TryGetValue("Сеть "+state.Key,out choice)){
-    profiles.SelectedIndex=names.IndexOf(choice.Name);
+    // Network suggestions stay temporary until the user confirms or starts Zapret.
+    loading=true;
+    try{profiles.SelectedIndex=names.IndexOf(choice.Name);}finally{loading=false;}
+    ProfileStatus();
     Note("Выбран профиль для этой сети. Подключение не переключалось.");
    }
    return;
@@ -95,6 +119,7 @@ partial class PanelApp {
   Label("traffic").Text="↓  "+Speed((state.Received-before.Received)*8e-6/seconds)+"     ↑  "+Speed((state.Sent-before.Sent)*8e-6/seconds)+"     ·     Ethernet и Wi-Fi";
  }
  static void TestReleases(){
+  if(ReleaseVersion(BuildTag)<=ReleaseVersion("v2.1.0-beta.1"))throw new Exception("Release order");
   if(PageTags("/"+Repo+"/releases/tag/v0.1.0-beta.1\"").Length!=1)throw new Exception("Release page parser");
   var releases=new[]{new Release{tag_name="v1.0.0"},new Release{tag_name="v2.0.0-beta.3",prerelease=true},new Release{tag_name="v9.0.0",draft=true},new Release{tag_name="invalid"}};
   if(Latest(releases,true)!=releases[1]||Latest(releases,false)!=releases[0]||ReleaseVersion("v2.1.0")<=ReleaseVersion(BuildTag))throw new Exception("Release channel");

@@ -34,22 +34,31 @@ partial class PanelApp {
  static string Tint(string hex){
   if(!light)return hex;
   switch(hex){
-   case "#101116":return "#F1F3FA";
-   case "#171820":case "#1B1C25":case "#1A1B23":case "#191A24":return "#FFFFFF";
-   case "#152E2C":return "#E0F7F1";
-   case "#B49AFF":case "#BCA6FF":return "#6842C4";
-   case "#6DE4BE":return "#088566";
-   case "#12372E":case "#201630":case "#211838":return "#FFFFFF";
-   case "#DCDCE8":return "#FFFFFF";
-   case "#464858":return "#9297AC";
-   case "#367867":return "#54AB96";
+   // Canvas, navigation and raised surfaces.
+   case "#101116":return "#E4E6EA";
+   case "#171820":return "#DCDFE5";
+   case "#1B1C25":case "#1A1B23":case "#191A24":return "#F1F2F4";
+   case "#152E2C":return "#DCEBE6";
+   case "#B49AFF":case "#BCA6FF":return "#665398";
+   case "#6DE4BE":return "#287361";
+   case "#12372E":case "#201630":case "#211838":case "#DCDCE8":return "#F9FAFC";
+   case "#464858":return "#9399A5";
+   case "#367867":return "#659B8E";
+   // Keep each service recognizable on the neutral cards.
+   case "#37345B":return "#DFE0F2";
+   case "#BEB3FF":return "#565596";
+   case "#482532":return "#F1DFE1";
+   case "#FF8E94":return "#A84350";
+   case "#183D38":return "#DBEAE6";
+   case "#253B52":return "#DCE7F1";
+   case "#90CAFF":return "#35658E";
   }
   int r=Convert.ToInt32(hex.Substring(1,2),16),g=Convert.ToInt32(hex.Substring(3,2),16),b=Convert.ToInt32(hex.Substring(5,2),16);
-  if(r+g+b<300)return r+g+b<155?"#EBEDF6":b>r+22?"#E4DCFC":"#D7DBEC";
-  if(g>r+35)return "#08755E";
-  if(r>b+35)return "#A54F1F";
-  if(b>r+32)return "#5739AD";
-  return r+g+b>650?"#202239":"#555971";
+  if(r+g+b<300)return r+g+b<155?"#E1E4E9":b>r+22?"#DAD5EB":"#CDD1D9";
+  if(g>r+35)return "#246B5A";
+  if(r>b+35)return "#904A2B";
+  if(b>r+32)return "#574580";
+  return r+g+b>650?"#363B46":"#565E6D";
  }
  void ReadAppearance(){
   try{
@@ -88,8 +97,8 @@ partial class PanelApp {
   }
   show();group.Children.Add(AiLabel("Тема применяется при запуске. Ctrl + 1…8 переключает разделы по порядку, без Telegram."));
   hide.Click+=delegate{
-   try{var old=Selected;profiles.SelectedIndex=names.IndexOf(saved);Save();profiles.SelectedIndex=names.IndexOf(old);Note("Поведение при закрытии сохранено.");}
-   catch(Exception e){Error(e);}
+   try{Save(true);Note("Поведение при закрытии сохранено.");}
+   catch(Exception e){hide.IsChecked=savedHide;Error(e);}
   };
   var other=Ui<StackPanel>("settingsList");EnginePanel(other);
   DesktopOptions(group);
@@ -119,8 +128,8 @@ partial class PanelApp {
   ReleaseControls(other);
   ServiceSettings(other);
   var about=new StackPanel();other.Children.Add(PanelCard(about));
-  about.Children.Add(AiLabel("Что нового   /   2.1",17,"#F6F6FC"));
-  about.Children.Add(AiLabel("Два ядра в одной панели. В zapret2 доступны 24 профиля и выбор режима YouTube WS. Прежнее ядро поддерживает 22 профиля."));
+  about.Children.Add(AiLabel("Что нового   /   "+BuildTag,17,"#F6F6FC"));
+  about.Children.Add(AiLabel("Автоподбор проверяет до пяти профилей при запуске. На главной нажмите «Как выбираем?», чтобы увидеть порядок проверки. Ручной выбор сохраняется отдельно."));
   about.Children.Add(AiLabel(Admin()?"Панель запущена с правами администратора.":"Обычный режим. Для управления драйвером и правилами DNS понадобится подтверждение Windows.",13,"#C5AEFF"));
  }
  string[] ExportPrefs(){

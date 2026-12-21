@@ -78,7 +78,10 @@ partial class PanelApp {
   var box=Card("Запуск ZapretPanel",360);
   box.ShowInTaskbar=false;
   var body=new StackPanel();
-  body.Children.Add(Brand("Z   /   ZAPRET"));
+  var header=new StackPanel{Orientation=Orientation.Horizontal};
+  header.Children.Add(new Image{Source=brand.Value,Width=28,Height=28,Margin=new Thickness(0,0,9,0)});
+  header.Children.Add(new TextBlock{Text="Zapret",FontWeight=FontWeights.SemiBold,FontSize=18,VerticalAlignment=VerticalAlignment.Center});
+  body.Children.Add(header);
   body.Children.Add(new TextBlock{Text="Подготовка панели",FontSize=22,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,12,0,6)});
   body.Children.Add(new TextBlock{Text="Загружаем профили и настройки…",Foreground=Color("#B4B5CB")});
   var track=new Grid{Height=4,Background=Color("#343349"),ClipToBounds=true,Margin=new Thickness(0,22,0,0)};

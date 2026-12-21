@@ -1,6 +1,12 @@
+/.publish/
 /ZapretPanel.exe
 /ZapretPanel-src/*.exe
 /ZapretPanel-src/*.png
+/utils/test results/
+/utils/TelegramPanel.exe
+*.new.exe
+*.bak
+*.tmp
 *.log
 *.zip
 *.lnk

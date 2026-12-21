@@ -23,9 +23,13 @@ partial class PanelApp {
   return disconnected && !hasOwned && !external && state==VPN.Off;
  }
  async Task StopForSwitch(){
+  if(owned==null)return;
+  Log("zapret-off");transition="zapret-off";Note("Останавливаем Zapret…");Modes();
+  await StopOwnedAsync();
+ }
+ async Task StopOwnedAsync(){
   var process=owned;
   if(process==null)return;
-  Log("zapret-off");transition="zapret-off";Note("Останавливаем Zapret…");Modes();
   if(!process.HasExited){
    process.Kill();
    if(!await Task.Run(()=>process.WaitForExit(2000)))throw new Exception("Процесс ещё завершается.");
@@ -47,12 +51,19 @@ partial class PanelApp {
   if(External())throw new Exception("Сначала остановите внешний winws.");
   if(VpnState()!=VPN.Off)throw new Exception("Happ ещё активен. Zapret не запущен.");
  }
- void Toggle(){Switch(false);}
+ void Toggle(){
+  if(autoSearch!=null){autoSearch.Cancel();ShowAutoProfile();return;}
+  Switch(false);
+ }
  async void Switch(bool happButton){
   if(changingEngine||recovering||aiBusy||aiBox!=null||switching||comparing||dialog!=null||settings!=null)return;
+  if(!happButton&&owned==null&&AutoStartProfile){
+   if(readingReports){Note("Загружаем результаты прошлых тестов. Повторите запуск через несколько секунд.");return;}
+   if(trace!=null){Notice(w,"Остановите игровые замеры перед автоподбором.");return;}
+  }
   if(!happButton&&owned==null&&!AdminPage("home"))return;
   if(happButton&&!client.Found){SettingsWindow();return;}
-  bool restoreHapp=false;string message=null;
+  bool restoreHapp=false,cancelled=false;string message=null;
   switching=true;
   try{
    try{
@@ -72,7 +83,8 @@ partial class PanelApp {
     Note("Туннель Happ активен.");return;
    }
    if(!happButton){
-    await VerifyLaunch(EnginePrefix);Arguments(Selected);
+    await VerifyLaunch(EnginePrefix);
+    if(!AutoStartProfile)Arguments(Selected);
     if(!File.Exists(EngineProgram))throw new Exception("Нет "+EngineExe);
 
    }
@@ -85,16 +97,18 @@ partial class PanelApp {
     restoreHapp=true;
    }
    await Bounded(Task.Run(()=>{RequireFree();return true;}),5000);
-   Save();
-   Log("zapret-on");transition="zapret-on";Note("Запускаем Zapret  ·  "+Short(saved));Modes();StartEngine(Arguments(saved));
+   Log("zapret-on");transition="zapret-on";
+   if(AutoStartProfile){await StartAutomatic();return;}
+   Save();Note("Запускаем Zapret  ·  "+Short(saved));Modes();StartEngine(Arguments(saved));
    running=saved;
    await Task.Delay(1500);
    if(owned==null||owned.HasExited){Stop();throw new Exception("Zapret завершился сразу после запуска.");}
    if((await Inspect()).Vpn!=VPN.Off){Stop();throw new Exception("Happ снова активен. Zapret остановлен.");}
    Note("Запущен профиль "+Short(running));
   }catch(Exception e){
-    Log("failed "+transition+" "+e.GetType().Name);
-    message=e.Message;
+    cancelled=e is OperationCanceledException&&transition=="zapret-on"&&AutoStartProfile;
+    if(!cancelled)Log("failed "+transition+" "+e.GetType().Name);
+    message=cancelled?"Автоподбор отменён.":e.Message;
    }
    if(message!=null){
     try{
@@ -105,8 +119,9 @@ partial class PanelApp {
        await Happ(true);message+=" Подключение Happ восстановлено.";
       }
      }
-    }catch(Exception ex){message+=" "+ex.Message;Log("recovery "+ex.GetType().Name);}
-    transition=null;Note(message);Notice(w,message,"Не удалось переключить режим");
+    }catch(Exception ex){cancelled=false;message+=" "+ex.Message;Log("recovery "+ex.GetType().Name);}
+    transition=null;Note(message);
+    if(!cancelled)Notice(w,message,"Переключение подключения");
    }
   }finally{transition=null;switching=false;current=null;poll=null;Modes();Log("switch finished");Update();RefreshServices();}
  }
@@ -127,7 +142,8 @@ partial class PanelApp {
   Btn("engineLink").Content=EngineName+"   ▾";Btn("engineLink").ToolTip=EngineExe+(modern?"   ·   YouTube WS   "+wsMode:"");
   var h=Btn("happ");
   power.Tag=transition=="zapret-off"?"Остановка…":transition=="zapret-on"?"Запуск…":on||other?"Включён":"Выключен";
-  power.CommandParameter=other?"Внешний процесс":Short((on?running:Selected)??"general");
+  power.CommandParameter=other?"Внешний процесс":autoSearch!=null?autoProgress:
+   !on&&AutoStartProfile?"Автоподбор":Short((on?running:Selected)??"general");
   h.Tag=transition=="happ-off"?"Отключение…":transition=="happ-on"?"Запуск…":connected?"Включён":waiting?"Проверка…":client.Found?"Выключен":"Не установлен";
   h.CommandParameter=!client.Found?"Настроить":waiting?"Xray":"VPN-туннель";
   string reason=changingEngine?"Проверяем файлы выбранного ядра…":recovering?"Восстанавливаем подключение…":aiBusy?aiInfo:switching?(transition==null?"Проверяем подключение…":null):comparing?"Идёт сравнение профилей":
@@ -136,11 +152,11 @@ partial class PanelApp {
   if(hint.Text!=(reason??"")){hint.Text=reason??"";Log("controls "+(reason??"ready"));}
   hint.Visibility=reason==null?Visibility.Collapsed:Visibility.Visible;
   Label("note").Visibility=reason==null?Visibility.Visible:Visibility.Collapsed;
-  power.IsEnabled=!locked&&!other&&(on||(!waiting&&current!=null));
+  power.IsEnabled=autoSearch!=null||(!locked&&!other&&(on||(!waiting&&current!=null&&(!AutoStartProfile||!readingReports))));
   h.IsEnabled=!locked&&!other&&!waiting&&current!=null;
   if(!switching&&waiting)h.CommandParameter="Нет туннеля";
   if(!switching&&current==null){h.Tag="Проверка…";if(!on)power.Tag="Проверка…";}
-  toggle.Text=on?"Остановить Zapret":connected?"Перейти на Zapret":"Включить Zapret";
+  toggle.Text=autoSearch!=null?"Отменить автоподбор":on?"Остановить Zapret":connected?"Перейти на Zapret":"Включить Zapret";
   happMenu.Text=!client.Found?"Настроить Happ":connected?"Отключить Happ":on?"Перейти на Happ":"Включить Happ";
   power.ToolTip=power.IsEnabled?toggle.Text:reason;h.ToolTip=h.IsEnabled?happMenu.Text:reason;
   toggle.Enabled=power.IsEnabled&&dialog==null;happMenu.Enabled=h.IsEnabled&&dialog==null;
@@ -156,9 +172,8 @@ partial class PanelApp {
   if(tray.Text!="Zapret  ·  "+status)tray.Text="Zapret  ·  "+status;
   profiles.IsEnabled=!switching;Btn("rename").IsEnabled=!switching;
   Btn("settings").IsEnabled=!locked;Btn("probe").IsEnabled=!locked&&!checkingServices;
-  Btn("compare").IsEnabled=!locked;
-  if(switching){Btn("save").IsEnabled=false;undo.IsEnabled=false;hide.IsEnabled=false;}
-  else if(!hide.IsEnabled){hide.IsEnabled=true;Btn("save").IsEnabled=Selected!=saved||hide.IsChecked!=savedHide;undo.IsEnabled=File.Exists(ProfileSettings+".bak");}
+  Btn("compare").IsEnabled=!locked&&!readingReports;
+  undo.IsEnabled=hide.IsEnabled=!switching;
  }
  void TestControls(){
   var stalled=new TaskCompletionSource<bool>();

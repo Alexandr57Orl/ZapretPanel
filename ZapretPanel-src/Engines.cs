@@ -14,7 +14,7 @@ partial class PanelApp {
  string wsMode="ws-disorder";
  static readonly string[] wsModes={"disabled","ws-disorder","ws-disorder2","ws-fake"};
  readonly Dictionary<string,string> componentHashes=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
- string EngineName{get{return modern?"zapret2":"zapret";}}
+ string EngineName{get{return modern?"zapret2 1.0.7":"zapret";}}
  string EngineExe{get{return modern?"winws2.exe":"winws.exe";}}
  string EngineRoot{get{return modern?PathOf("zapret2"):root;}}
  string EnginePath(string name){return Path.Combine(EngineRoot,name);}
@@ -63,7 +63,7 @@ partial class PanelApp {
   var box=new StackPanel();
   box.Children.Add(AiLabel("Ядро Zapret",17,"#F6F6FC"));
   var row=new DockPanel{Margin=new Thickness(0,10,0,9)};box.Children.Add(row);
-  var pick=new ComboBox{ItemsSource=new[]{"zapret2   ·   Flowseal 2.0.0","zapret   ·   Flowseal 1.10.4"},SelectedIndex=modern?0:1,Padding=new Thickness(10,8,10,8)};
+  var pick=new ComboBox{ItemsSource=new[]{"zapret2 1.0.7   ·   Flowseal 2.0.0","zapret   ·   Flowseal 1.10.4"},SelectedIndex=modern?0:1,Padding=new Thickness(10,8,10,8)};
   var ws=new ComboBox{ItemsSource=new[]{"Выкл.","ws-disorder","ws-disorder2","ws-fake"},SelectedIndex=Array.IndexOf(wsModes,wsMode),Padding=new Thickness(10,8,10,8),Width=145,IsEnabled=modern};
   var apply=AiButton("Применить");apply.Margin=new Thickness(12,0,0,0);
   w.RegisterName("engineChoice",pick);w.RegisterName("wsChoice",ws);w.RegisterName("engineApply",apply);
@@ -87,7 +87,8 @@ partial class PanelApp {
     StoreEngine(next,mode);wsMode=mode;
     if(modern!=next){
      modern=next;archive=false;profiles.Items.Clear();names.Clear();names.AddRange(files);
-     Label("count").Text=names.Count.ToString();Load();nextCleanup=DateTime.MinValue;Cleanup();ReadHistory();
+     Label("count").Text=names.Count.ToString();Load();nextCleanup=DateTime.MinValue;
+     ApplyReports(new List<SavedComparison>());await RefreshReports();
     }
     info.Text=EngineName+"   ·   "+names.Count+" профиля"+(modern?"   ·   YouTube WS   "+wsMode:"");
     Note("Настройки сохранены. Выбранное ядро запустится с главной страницы.");
