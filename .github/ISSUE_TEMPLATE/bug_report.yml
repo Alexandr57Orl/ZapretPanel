@@ -1,0 +1,71 @@
+name: Сообщение об ошибке
+description: Что-то работает не так, как ожидалось
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за отчёт. Не прикладывайте пароли, токены и личные данные.
+  - type: input
+    id: version
+    attributes:
+      label: Версия ZapretPanel
+      description: Версия из настроек, свойств EXE или тег релиза
+      placeholder: "2.1 Beta 4 (2.1.0.6)"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Версия Windows
+      options:
+        - Windows 11
+        - Windows 10
+        - Другая
+    validations:
+      required: true
+  - type: input
+    id: core
+    attributes:
+      label: Ядро и профиль Zapret
+      placeholder: "zapret2 1.0.7, general (ALT)"
+  - type: textarea
+    id: what
+    attributes:
+      label: Что произошло
+      description: Опишите фактическое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить
+      placeholder: |
+        1. Открыть ...
+        2. Нажать ...
+        3. Получить ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидалось
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Отчёт или логи
+      description: "Можно взять в «Журнале» панели или в %LOCALAPPDATA%\\ZapretPanel. Проверьте текст перед отправкой."
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверки
+      options:
+        - label: Я скачал(а) архив со страницы Releases, а не из Source code.
+          required: true
+        - label: Я сверил(а) SHA-256 архива с SHA256SUMS.txt, если проблема связана с установкой или запуском.
+        - label: В отчёте и логах нет паролей, токенов и других секретов.
+          required: true

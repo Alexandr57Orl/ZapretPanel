@@ -1,0 +1,107 @@
+# ZapretPanel
+
+[Русский](README.md) | **English**
+
+[![Release](https://img.shields.io/github/v/release/Alexandr57Orl/ZapretPanel?include_prereleases&label=release)](https://github.com/Alexandr57Orl/ZapretPanel/releases)
+[![Downloads](https://img.shields.io/github/downloads/Alexandr57Orl/ZapretPanel/total?label=downloads)](https://github.com/Alexandr57Orl/ZapretPanel/releases)
+[![Stars](https://img.shields.io/github/stars/Alexandr57Orl/ZapretPanel?label=stars)](https://github.com/Alexandr57Orl/ZapretPanel/stargazers)
+[![CI](https://github.com/Alexandr57Orl/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/Alexandr57Orl/ZapretPanel/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D6)
+![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
+
+Choose a Zapret profile, check whether Discord and YouTube are reachable, and switch between Zapret and Happ from one window.
+
+**[Download ZapretPanel 2.1 Beta 4 for Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.4/ZapretPanel-v2.1.0-beta.4-Windows-x64.zip)** · [Verify SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.4/SHA256SUMS.txt)
+
+Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
+
+**Contents:** [Getting started](#getting-started) · [Why ZapretPanel](#why-zapretpanel) · [What's new](#whats-new) · [Screenshots](#screenshots) · [FAQ](#faq) · [Contributing](#contributing) · [Credits](#credits)
+
+## Getting started
+
+1. Extract the whole ZIP into a new folder and run **ZapretPanel.exe**.
+2. Choose **Auto** on the dashboard and click **Zapret**. If you already know the right profile, choose **Manual** instead.
+3. Click **Check** to see which services respond.
+
+Auto selection is available when Happ is off. Checks are sent directly, without the system proxy.
+
+> [!IMPORTANT]
+> The build is not digitally signed, so Windows SmartScreen may show a warning. Download the archive only from the [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases) page and verify its SHA-256 against `SHA256SUMS.txt`.
+
+## Why ZapretPanel
+
+| Usual workflow | With ZapretPanel |
+| --- | --- |
+| Trying BAT profiles one by one | **Auto selection** checks up to five profiles and keeps the first one where both Discord and YouTube respond |
+| It is unclear whether the current profile works | **Check** shows whether Discord, YouTube, ChatGPT and Telegram are reachable |
+| Zapret and Happ are switched separately | Both modes and switching between them live in one window and in the tray |
+| Test results get lost | 48-hour comparison history, favourites, custom profile names and ranking |
+
+## What's new
+
+**Beta 4** adds a collapsible sidebar, profile search and sorting by rating. Settings now include smooth theme transitions, three accent colours and a compact layout.
+
+**The next version** will show connection quality on the dashboard in plain language. When the sidebar is collapsed, its title will hide together with the labels. These changes are already in the sources; in the Beta 4 ZIP the dashboard still shows a graph.
+
+## Screenshots
+
+| Dashboard (next version) | Light theme |
+| --- | --- |
+| ![Dashboard with connection quality](docs/screenshots/preview.png) | ![Light theme](docs/screenshots/light.png) |
+
+| Profiles | Settings |
+| --- | --- |
+| ![Profiles](docs/screenshots/profiles.png) | ![Settings](docs/screenshots/preferences.png) |
+
+More screens: [AI DNS](docs/screenshots/ai.png) · [Monitoring](docs/screenshots/monitor.png) · [Games](docs/screenshots/game.png) · [Diagnostics](docs/screenshots/health.png) · [Profile comparison](docs/screenshots/ranking.png) · [Auto selection](docs/screenshots/auto.png)
+
+## FAQ
+
+<details>
+<summary>Windows SmartScreen or antivirus warns about the file. Is that expected?</summary>
+
+The build is not signed with a digital certificate, so SmartScreen warns about an unknown publisher. Download the ZIP only from the [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases) page and verify its SHA-256 against `SHA256SUMS.txt`. If you do not trust the prebuilt archive, build the panel from source using the [guide](docs/guide.md) (in Russian).
+</details>
+
+<details>
+<summary>Do I need Happ?</summary>
+
+No. You can choose a profile and click the Zapret card. Happ is supported as an additional mode if you use it.
+</details>
+
+<details>
+<summary>Why is there no digital signature?</summary>
+
+This is a beta build assembled locally. Auto-update verifies the archive SHA-256 against GitHub, the EXE version and the component list, but it does not replace checking the download source and checksum yourself.
+</details>
+
+<details>
+<summary>Why does the Beta 4 dashboard differ from the screenshot?</summary>
+
+The screenshot shows the dashboard from the next sources: the connection quality card is already in the code, while the Beta 4 ZIP still shows a speed graph on the dashboard.
+</details>
+
+<details>
+<summary>Where are the sources and how do I build the panel?</summary>
+
+Sources are in `ZapretPanel-src`. Build and test commands are described in the [guide](docs/guide.md) (in Russian), and pull request expectations are in [CONTRIBUTING.md](CONTRIBUTING.md).
+</details>
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to build the project and what to check before submitting changes (in Russian).
+- [ROADMAP.md](ROADMAP.md) — upcoming plans and ideas (in Russian).
+- [SECURITY.md](SECURITY.md) — how to report a vulnerability privately (in Russian).
+- [docs/guide.md](docs/guide.md) — how to choose a profile and configure the panel (in Russian).
+- [CHANGELOG.md](CHANGELOG.md) — all changes (in Russian).
+
+## Credits
+
+Thanks to the authors of the projects ZapretPanel is based on.
+
+- [Flowseal 2.0.0](https://github.com/Flowseal/zapret-discord-youtube/releases/tag/2.0.0) and [1.10.4](https://github.com/Flowseal/zapret-discord-youtube/releases/tag/1.10.4) — base package, profiles and lists.
+- bol-van — [zapret2](https://github.com/bol-van/zapret2) and [zapret](https://github.com/bol-van/zapret) cores.
+- [Flowseal/TgWsProxy](https://github.com/Flowseal/tg-ws-proxy/releases/tag/v1.12.0) — Telegram proxy.
+- [slow-ball/zapret-macos](https://github.com/slow-ball/zapret-macos) — the idea of choosing DNS for AI services.

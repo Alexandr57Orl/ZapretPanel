@@ -1,10 +1,21 @@
 ﻿# ZapretPanel
 
+[Русский](README.md) | [English](README.en.md)
+
+[![Release](https://img.shields.io/github/v/release/Alexandr57Orl/ZapretPanel?include_prereleases&label=release)](https://github.com/Alexandr57Orl/ZapretPanel/releases)
+[![Downloads](https://img.shields.io/github/downloads/Alexandr57Orl/ZapretPanel/total?label=downloads)](https://github.com/Alexandr57Orl/ZapretPanel/releases)
+[![Stars](https://img.shields.io/github/stars/Alexandr57Orl/ZapretPanel?label=stars)](https://github.com/Alexandr57Orl/ZapretPanel/stargazers)
+[![CI](https://github.com/Alexandr57Orl/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/Alexandr57Orl/ZapretPanel/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D6)
+![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
+
 Выберите профиль Zapret, проверьте доступность Discord и YouTube и переключайтесь между Zapret и Happ в одном окне.
 
 **[Скачать ZapretPanel 2.1 Beta 4 для Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.4/ZapretPanel-v2.1.0-beta.4-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.4/SHA256SUMS.txt)
 
 Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без цифровой подписи
+
+**Содержание:** [Как начать](#как-начать) · [Почему ZapretPanel](#почему-zapretpanel) · [Что нового](#что-нового) · [Скриншоты](#скриншоты) · [FAQ](#частые-вопросы) · [Участие](#участие) · [Благодарности](#благодарности)
 
 ## Как начать
 
@@ -14,21 +25,77 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 
 Автоподбор доступен при выключенном Happ. Проверки идут напрямую, без системного прокси.
 
+> [!IMPORTANT]
+> Сборка не имеет цифровой подписи, поэтому Windows SmartScreen может показать предупреждение. Скачивайте архив только со страницы [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases) и сверяйте SHA-256 с `SHA256SUMS.txt`.
+
+## Почему ZapretPanel
+
+| Обычно | С ZapretPanel |
+| --- | --- |
+| Профили перебираются вручную запуском BAT-файлов | **Автоподбор** проверяет до пяти профилей и оставляет первый, с которым ответят Discord и YouTube |
+| Непонятно, работает ли выбранный профиль | Кнопка **«Проверить»** показывает доступность Discord, YouTube, ChatGPT и Telegram |
+| Zapret и Happ приходится переключать отдельно | Оба режима и переключение между ними — в одном окне и в трее |
+| Результаты тестов теряются | История сравнений за 48 часов, избранное, свои названия профилей и рейтинг |
+
 ## Что нового
 
 **В Beta 4** можно свернуть боковое меню, найти профиль по названию и отсортировать профили по рейтингу. В настройках появились плавная смена темы, три цвета оформления и плотный режим.
 
 **В следующей версии** главная покажет качество связи простыми словами. При сворачивании меню заголовок скроется вместе с подписями. Эти изменения уже есть в исходниках, в ZIP Beta 4 на главной пока остаётся график.
 
-![Главная страница с оценкой качества связи. Пример из следующей версии](docs/screenshots/preview.png)
+## Скриншоты
 
-## Преимущества
+| Главная (следующая версия) | Светлая тема |
+| --- | --- |
+| ![Главная страница с оценкой качества связи](docs/screenshots/preview.png) | ![Светлая тема](docs/screenshots/light.png) |
 
-- **Меньше ручного перебора.** Панель проверит до пяти профилей и выберет первый, с которым ответят и Discord, и YouTube.
-- **Удобно вернуться к рабочему профилю.** Добавляйте профили в избранное, давайте им свои названия и сравнивайте результаты за 48 часов.
-- **Проще разобраться с перебоями.** В «Мониторинге» видны скачки задержки, а в «Диагностике» можно проверить конкретный сайт.
+| Профили | Настройки |
+| --- | --- |
+| ![Профили](docs/screenshots/profiles.png) | ![Настройки](docs/screenshots/preferences.png) |
 
-[Как выбрать профиль и настроить панель](docs/guide.md) · [Все изменения](CHANGELOG.md)
+Другие экраны: [AI DNS](docs/screenshots/ai.png) · [Мониторинг](docs/screenshots/monitor.png) · [Игры](docs/screenshots/game.png) · [Диагностика](docs/screenshots/health.png) · [Сравнение профилей](docs/screenshots/ranking.png) · [Автоподбор](docs/screenshots/auto.png)
+
+## Частые вопросы
+
+<details>
+<summary>Windows SmartScreen или антивирус ругается. Это нормально?</summary>
+
+Сборка не подписана цифровым сертификатом, поэтому SmartScreen предупреждает о неизвестном издателе. Скачивайте ZIP только со страницы [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases), сверяйте SHA-256 с `SHA256SUMS.txt`. Если не доверяете готовой сборке, соберите панель из исходников по [руководству](docs/guide.md).
+</details>
+
+<details>
+<summary>Нужен ли Happ?</summary>
+
+Нет. Для работы достаточно выбрать профиль и нажать карточку Zapret. Happ поддерживается как дополнительный режим, если вы им пользуетесь.
+</details>
+
+<details>
+<summary>Почему нет цифровой подписи?</summary>
+
+Это бета-версия, которая собирается локально. Автообновление сверяет SHA-256 архива с GitHub, версию EXE и список компонентов, но не заменяет проверку источника и контрольной суммы.
+</details>
+
+<details>
+<summary>Почему главная в ZIP Beta 4 отличается от скриншота?</summary>
+
+На скриншоте показана главная из следующих исходников: карточка качества связи уже добавлена в код, но в ZIP Beta 4 на главной пока остаётся график скорости.
+</details>
+
+<details>
+<summary>Где исходники и как собрать панель?</summary>
+
+Исходники лежат в `ZapretPanel-src`. Команды сборки и проверки описаны в [руководстве](docs/guide.md#сборка-и-тестирование), а требования к pull request — в [CONTRIBUTING.md](CONTRIBUTING.md).
+</details>
+
+## Участие
+
+Идеи, сообщения об ошибках и pull request приветствуются.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — как собрать проект и что проверить перед отправкой изменений.
+- [ROADMAP.md](ROADMAP.md) — ближайшие планы и идеи.
+- [SECURITY.md](SECURITY.md) — как приватно сообщить об уязвимости.
+- [docs/guide.md](docs/guide.md) — как выбрать профиль и настроить панель.
+- [CHANGELOG.md](CHANGELOG.md) — все изменения.
 
 ## Благодарности
 

@@ -1,0 +1,90 @@
+name: Verify release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v2.1.0-beta.4
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Check release assets and checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:TAG.Trim()
+          if ($tag -notmatch '^v?\d+\.\d+\.\d+(?:-beta\.\d+)?$') {
+            throw "Unexpected release tag: $tag"
+          }
+
+          $dir = Join-Path $env:RUNNER_TEMP 'release-check'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $zip = "ZapretPanel-$tag-Windows-x64.zip"
+          $checks = 'SHA256SUMS.txt'
+
+          gh release download $tag --repo $env:REPO --pattern $zip --pattern $checks --dir $dir
+          if ($LASTEXITCODE -ne 0) {
+            throw "Unable to download release assets for $tag"
+          }
+
+          $zipPath = Join-Path $dir $zip
+          $checksPath = Join-Path $dir $checks
+          foreach ($path in @($zipPath, $checksPath)) {
+            if (-not (Test-Path -LiteralPath $path)) {
+              throw "Missing release asset: $(Split-Path -Leaf $path)"
+            }
+          }
+
+          $line = Get-Content -LiteralPath $checksPath | Where-Object { $_.Trim() } | Select-Object -First 1
+          if (-not $line) {
+            throw 'SHA256SUMS.txt is empty'
+          }
+          $parts = $line.Trim() -split '\s+', 2
+          if ($parts.Count -ne 2 -or $parts[1] -ne $zip) {
+            throw "Unexpected SHA256SUMS.txt line: $line"
+          }
+
+          $actual = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $parts[0].ToLowerInvariant()) {
+            throw "SHA-256 mismatch for ${zip}: expected $($parts[0]), actual $actual"
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $names = @($archive.Entries | ForEach-Object { $_.FullName })
+          } finally {
+            $archive.Dispose()
+          }
+
+          $outside = @($names | Where-Object { -not $_.StartsWith('ZapretPanel/') })
+          if ($outside.Count -gt 0) {
+            throw "Unexpected entries outside ZapretPanel/: $($outside[0])"
+          }
+
+          $required = @(
+            'ZapretPanel/ZapretPanel.exe',
+            'ZapretPanel/bin/winws.exe',
+            'ZapretPanel/bin/WinDivert64.sys',
+            'ZapretPanel/zapret2/bin/winws2.exe',
+            'ZapretPanel/zapret2/bin/WinDivert64.sys',
+            'ZapretPanel/utils/TelegramPanel.exe'
+          )
+          $missing = @($required | Where-Object { $_ -notin $names })
+          if ($missing.Count -gt 0) {
+            throw "Missing from ZIP: $($missing -join ', ')"
+          }
+
+          Write-Host "Release $tag verified. SHA-256: $actual"
