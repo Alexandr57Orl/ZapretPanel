@@ -1,283 +1,61 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Zapret  /  Панель управления" Width="1120" Height="746" MinWidth="956" MinHeight="640" Background="#101116" Foreground="#F6F6FC" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
-<Window.Resources>
-<Style TargetType="Button">
-<Setter Property="Background" Value="#2C2E3A"/><Setter Property="Foreground" Value="#F2F1FF"/><Setter Property="Padding" Value="15,10"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="{DynamicResource ControlWeight}"/>
-<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-<Border x:Name="box" CornerRadius="9" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value=".84"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".64"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".48"/></Trigger></ControlTemplate.Triggers>
-</ControlTemplate></Setter.Value></Setter></Style>
-<Style TargetType="ListBoxItem"><Setter Property="Padding" Value="11,8"/><Setter Property="Template"><Setter.Value>
-<ControlTemplate TargetType="ListBoxItem"><Border x:Name="b" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
-<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#282935"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="#35304D"/><Setter Property="Foreground" Value="#D8CBFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate>
-</Setter.Value></Setter></Style>
-<Style x:Key="mode" TargetType="Button"><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-<Border Name="tile" Background="#1B1C25" BorderBrush="#343541" BorderThickness="1" CornerRadius="16" Padding="16,14">
-<Grid><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-<DockPanel><Border Name="track" DockPanel.Dock="Right" Width="46" Height="26" Background="#464858" CornerRadius="13"><Grid><Ellipse Name="knob" Width="18" Height="18" Margin="4" Fill="#DCDCE8" HorizontalAlignment="Left"><Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform></Ellipse>
-<StackPanel Name="activity" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-<StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
-<MultiTrigger><MultiTrigger.Conditions><Condition Property="IsVisible" Value="True"/><Condition Property="IsEnabled" Value="False"/></MultiTrigger.Conditions>
-<MultiTrigger.EnterActions><BeginStoryboard Name="pulse"><Storyboard Timeline.DesiredFrameRate="12">
-<DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To=".35" Duration="0:0:0.55" AutoReverse="True" RepeatBehavior="Forever"/>
-</Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
-<MultiTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="pulse"/></MultiTrigger.ExitActions>
-</MultiTrigger></Style.Triggers></Style></StackPanel.Style>
-<Ellipse Fill="#F5EDFF" Width="5" Height="5" Margin="2"/>
-<Ellipse Fill="#F5EDFF" Width="5" Height="5" Margin="2"/>
-<Ellipse Fill="#F5EDFF" Width="5" Height="5" Margin="2"/>
-</StackPanel></Grid></Border>
-<TextBlock Text="{TemplateBinding Content}" FontSize="19" FontWeight="SemiBold" Foreground="#F6F5FC"/></DockPanel>
-<DockPanel Grid.Row="1" Margin="0,11,0,0" VerticalAlignment="Top">
- <Ellipse x:Name="led" Width="7" Height="7" Fill="#838699" Margin="0,0,7,0" VerticalAlignment="Center"/>
- <TextBlock Name="status" VerticalAlignment="Center" Foreground="#BABDCE" FontWeight="SemiBold" Text="{TemplateBinding Tag}"/>
- <TextBlock Text="{TemplateBinding CommandParameter}" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="#ADADC1" FontSize="13" TextTrimming="CharacterEllipsis"/>
-</DockPanel>
-</Grid></Border>
-<ControlTemplate.Triggers>
-<Trigger Property="Tag" Value="Включён"><Setter TargetName="tile" Property="Background" Value="#152E2C"/><Setter TargetName="tile" Property="BorderBrush" Value="#367867"/><Setter TargetName="track" Property="Background" Value="#6DE4BE"/><Setter TargetName="knob" Property="Fill" Value="#12372E"/><Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="status" Property="Foreground" Value="#79EBC8"/><Setter TargetName="led" Property="Fill" Value="#6DE4BE"/>
-<Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-20" To="0" Duration="0:0:0.16" DecelerationRatio="1" FillBehavior="Stop"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
-<Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="20" To="0" Duration="0:0:0.16" DecelerationRatio="1" FillBehavior="Stop"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
-<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tile" Property="BorderBrush" Value="#BDA9FF"/></Trigger>
-<Trigger Property="IsPressed" Value="True"><Setter TargetName="tile" Property="Opacity" Value=".75"/></Trigger>
-<Trigger Property="IsEnabled" Value="False"><Setter TargetName="track" Property="Opacity" Value=".6"/></Trigger>
-<Trigger Property="Tag" Value="Запуск…">
-<Setter TargetName="tile" Property="Background" Value="#302845"/>
-<Setter TargetName="tile" Property="BorderBrush" Value="#7965AC"/>
-<Setter TargetName="status" Property="Foreground" Value="#D4C0FF"/>
-<Setter TargetName="led" Property="Fill" Value="#C3A8FF"/>
-<Setter TargetName="knob" Property="Visibility" Value="Collapsed"/>
-<Setter TargetName="activity" Property="Visibility" Value="Visible"/>
-<Setter TargetName="track" Property="Background" Value="#51426F"/>
-<Setter TargetName="track" Property="Opacity" Value="1"/>
-</Trigger>
-<Trigger Property="Tag" Value="Отключение…">
-<Setter TargetName="tile" Property="Background" Value="#332921"/>
-<Setter TargetName="tile" Property="BorderBrush" Value="#815D38"/>
-<Setter TargetName="status" Property="Foreground" Value="#FFD198"/>
-<Setter TargetName="led" Property="Fill" Value="#FFBF78"/>
-<Setter TargetName="knob" Property="Visibility" Value="Collapsed"/>
-<Setter TargetName="activity" Property="Visibility" Value="Visible"/>
-<Setter TargetName="track" Property="Background" Value="#56412E"/>
-<Setter TargetName="track" Property="Opacity" Value="1"/>
-</Trigger>
-<Trigger Property="Tag" Value="Остановка…">
-<Setter TargetName="tile" Property="Background" Value="#332921"/>
-<Setter TargetName="tile" Property="BorderBrush" Value="#815D38"/>
-<Setter TargetName="status" Property="Foreground" Value="#FFD198"/>
-<Setter TargetName="led" Property="Fill" Value="#FFBF78"/>
-<Setter TargetName="knob" Property="Visibility" Value="Collapsed"/>
-<Setter TargetName="activity" Property="Visibility" Value="Visible"/>
-<Setter TargetName="track" Property="Background" Value="#56412E"/>
-<Setter TargetName="track" Property="Opacity" Value="1"/>
-</Trigger>
-
-</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-<Style TargetType="ScrollBar"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
-<Grid Background="Transparent" Width="14"><Track Name="PART_Track" IsDirectionReversed="True">
-<Track.Thumb><Thumb Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb">
-<Grid Background="Transparent" MinHeight="24"><Border x:Name="grip" Background="#535565" Width="4" CornerRadius="4" Margin="0,2"/></Grid>
-<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="grip" Property="Width" Value="7"/><Setter TargetName="grip" Property="Background" Value="#AAA0CD"/></Trigger><Trigger Property="IsDragging" Value="True"><Setter TargetName="grip" Property="Width" Value="7"/><Setter TargetName="grip" Property="Background" Value="#C6AFFF"/></Trigger></ControlTemplate.Triggers>
-</ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
-<Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton><Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton></Track></Grid>
-</ControlTemplate></Setter.Value></Setter></Style><Style TargetType="ListBox"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#D0D0E0"/><Setter Property="BorderThickness" Value="0"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/></Style>
-<Style x:Key="card" TargetType="Border"><Setter Property="Background" Value="#1A1B23"/><Setter Property="BorderBrush" Value="#2B2C37"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="16"/><Setter Property="Padding" Value="19,16"/></Style>
-<Style x:Key="hint" TargetType="TextBlock"><Setter Property="Foreground" Value="#A7A8BC"/><Setter Property="FontSize" Value="13"/></Style>
-<Style x:Key="title" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
-<Style x:Key="glyph" TargetType="TextBlock"><Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="16"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,9,0"/></Style>
-<Style TargetType="ComboBox">
-<Setter Property="Foreground" Value="#F6F6FC"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
-<Grid><ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
-<ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border CornerRadius="8" BorderThickness="1" BorderBrush="#414252" Background="#23242F"><Path Data="M0 0 L5 5 10 0" Stroke="#D7C8FF" StrokeThickness="1.6" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12"/></Border></ControlTemplate></ToggleButton.Template></ToggleButton>
-<ContentPresenter Margin="12,9,36,9" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
-<TextBlock x:Name="prompt" IsHitTestVisible="False" Visibility="Collapsed" Text="{TemplateBinding Tag}" Foreground="#A7A8BC" Margin="12,9,36,9"/>
-<Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
-<Border Background="#23242F" BorderBrush="#414252" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"><ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></Border>
-</Popup></Grid>
-<ControlTemplate.Triggers><Trigger Property="SelectedIndex" Value="-1"><Setter TargetName="prompt" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
-</ControlTemplate></Setter.Value></Setter></Style>
-<Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="#ECEAF7"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border Background="Transparent" x:Name="opt" Padding="12,7"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="opt" Property="Background" Value="#413761"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-<DataTemplate x:Key="rankingHead"><Grid Margin="11,6,11,9"><Grid.ColumnDefinitions><ColumnDefinition Width="2.2*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="Профиль"  Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="1" Text="Discord" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="2" Text="YouTube" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="3" Text="Всего" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="4" Text="Медиана" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /></Grid></DataTemplate><DataTemplate x:Key="rankingRow"><Grid Margin="0"><Grid.ColumnDefinitions><ColumnDefinition Width="2.2*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{Binding Title}"  Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="1" Text="{Binding Ds}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="2" Text="{Binding Yt}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="3" Text="{Binding Total}" HorizontalAlignment="Right" Foreground="#79E1C0" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="4" Text="{Binding Latency}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /></Grid></DataTemplate>
-<DataTemplate x:Key="gameHead"><Grid Margin="11,6,11,9"><Grid.ColumnDefinitions><ColumnDefinition Width="2.5*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="Режим"  Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="1" Text="Медиана" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="2" Text="P95" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="3" Text="Без ответа" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /></Grid></DataTemplate><DataTemplate x:Key="gameRow"><Grid Margin="0"><Grid.ColumnDefinitions><ColumnDefinition Width="2.5*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{Binding Mode}"  Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="1" Text="{Binding Med}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="2" Text="{Binding High}" HorizontalAlignment="Right" Foreground="#79E1C0" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="3" Text="{Binding Loss}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /></Grid></DataTemplate><DataTemplate x:Key="rollHead"><Grid Margin="11,6,11,9"><Grid.ColumnDefinitions><ColumnDefinition Width="2.2*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="Профиль"  Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="1" Text="Тестов" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="2" Text="Динамика" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="3" Text="Баллы" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /><TextBlock Grid.Column="4" Text="Ср. медиана" HorizontalAlignment="Right" Foreground="#ADACC1" TextTrimming="CharacterEllipsis" FontSize="13" /></Grid></DataTemplate><DataTemplate x:Key="rollRow"><Grid Margin="0"><Grid.ColumnDefinitions><ColumnDefinition Width="2.2*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{Binding Title}"  Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="1" Text="{Binding Attempts}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="2" Text="{Binding Change}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="3" Text="{Binding Points}" HorizontalAlignment="Right" Foreground="#79E1C0" TextTrimming="CharacterEllipsis" FontSize="14" /><TextBlock Grid.Column="4" Text="{Binding Mean}" HorizontalAlignment="Right" Foreground="#E3E2F2" TextTrimming="CharacterEllipsis" FontSize="14" /></Grid></DataTemplate>
-<Style x:Key="nav" TargetType="Button"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#B4B5CB"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Height" Value="41"/><Setter Property="Margin" Value="0,2"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-<Border Name="tab" Background="{TemplateBinding Background}" CornerRadius="10" Padding="14,0">
-<StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock FontFamily="Segoe MDL2 Assets" Width="32" FontSize="17" VerticalAlignment="Center" Text="{TemplateBinding Tag}"/><ContentPresenter/></StackPanel></Border>
-<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tab" Property="Background" Value="#282935"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="tab" Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers>
-</ControlTemplate></Setter.Value></Setter></Style>
-</Window.Resources>
-<Grid Name="shell"><Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition/><RowDefinition Height="38"/></Grid.RowDefinitions>
-<Grid.ColumnDefinitions><ColumnDefinition Width="188"/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Border Grid.RowSpan="3" Background="#171820" BorderBrush="#2B2C37" BorderThickness="0,0,1,0"/>
-<DockPanel Grid.ColumnSpan="2" Margin="14,0,4,0">
-<StackPanel Name="systemButtons" DockPanel.Dock="Right" Orientation="Horizontal">
-<Button Name="minimize" FontFamily="Segoe MDL2 Assets" Content="&#xE921;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Свернуть"/><Button Name="maximize" FontFamily="Segoe MDL2 Assets" Content="&#xE922;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Развернуть"/><Button Name="close" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Закрыть"/>
-</StackPanel>
-<TextBlock Text="ПАНЕЛЬ УПРАВЛЕНИЯ" FontWeight="{DynamicResource ControlWeight}" FontSize="11" Foreground="#A7A8BC" VerticalAlignment="Center" Margin="8,4,0,0"/>
-</DockPanel>
-<DockPanel Grid.Row="1" Margin="12,4,12,0">
-<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,4,0,20">
-  <Image Name="brandMark" Width="36" Height="36"/>
-  <TextBlock Margin="10,0,0,0" FontSize="21" FontWeight="SemiBold" Text="Zapret" VerticalAlignment="Center"/>
-</StackPanel>
-<Button Name="preferences" DockPanel.Dock="Bottom" Tag="&#xE713;" Content="Настройки" Style="{StaticResource nav}"/>
-<StackPanel>
-<Button Name="home" Tag="&#xE80F;" Content="Главная" Style="{StaticResource nav}"/>
-<Button Name="library" Tag="&#xE8F1;" Content="Профили" Style="{StaticResource nav}"/>
-<Button Name="ai" Tag="&#xE945;" Content="AI DNS" Style="{StaticResource nav}"/>
-<Button Name="telegram" Tag="&#xE724;" Content="Telegram  ↗" Style="{StaticResource nav}"/>
-<Button Name="network" Tag="&#xE9D9;" Content="Мониторинг" Style="{StaticResource nav}"/>
-<Button Name="game" Tag="&#xE7FC;" Content="Игры" Style="{StaticResource nav}"/>
-<Button Name="health" Tag="&#xE90F;" Content="Диагностика" Style="{StaticResource nav}"/>
-<Button Name="events" Tag="&#xE81C;" Content="Журнал" Style="{StaticResource nav}"/>
-</StackPanel></DockPanel>
-<TextBlock Grid.Row="2" Text="ZapretPanel   2.1 β2" Style="{StaticResource hint}" Margin="26,0" VerticalAlignment="Center"/>
-<Grid Grid.Column="1" Grid.Row="1" Name="pages" Margin="24,6,24,0">
-<DockPanel Name="dashboard">
-<DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
-<Border DockPanel.Dock="Right" CornerRadius="12" Background="#232431" Padding="12,6" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource glyph}" Text="&#xE839;" Foreground="#C5AEFF"/><TextBlock Name="net" MaxWidth="226" TextTrimming="CharacterEllipsis" Style="{StaticResource hint}"/></StackPanel></Border>
-<Button DockPanel.Dock="Right" Name="engineLink" Content="zapret2   ▾" Foreground="#C5AEFF" Padding="12,7" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock FontWeight="SemiBold" FontSize="26" Text="Подключение"/></DockPanel>
-<UniformGrid Columns="3" DockPanel.Dock="Top" Height="105" Margin="0,0,-12,14">
-<Button Name="power" Content="Zapret" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}"/>
-<Button Name="happ" Content="Happ" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}"/>
-<Button Name="dnsTile" Content="AI DNS" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}"/>
-</UniformGrid>
-<Border DockPanel.Dock="Top" Style="{StaticResource card}" Margin="0,0,0,14"><StackPanel>
-<DockPanel><Button DockPanel.Dock="Right" Name="probe" Content="Проверить" Padding="14,8"/><TextBlock Text="Доступность сервисов" Style="{StaticResource title}"/></DockPanel>
-<UniformGrid Columns="2" Margin="0,7,0,4">
-<DockPanel Margin="0,7,10,7"><Border Name="discordIcon" DockPanel.Dock="Left" CornerRadius="9" Width="30" Height="30" Background="#37345B"><Path HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" Width="19" Height="16" Fill="#BEB3FF" Data="M4 4 L9 2 10 4 14 4 15 2 20 4 Q24 11 24 17 L18 20 16 17 8 17 6 20 0 17 Q0 11 4 4 Z M6 11 A2 2.5 0 1 0 10 11 A2 2.5 0 1 0 6 11 M14 11 A2 2.5 0 1 0 18 11 A2 2.5 0 1 0 14 11"/></Border><TextBlock Name="discordName" TextTrimming="CharacterEllipsis" Margin="9,0,0,0" Width="73" Text="Discord" FontWeight="{DynamicResource ControlWeight}" VerticalAlignment="Center"/><TextBlock Name="discord" Text="Нет замера" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
-<DockPanel Margin="0,7,10,7"><Border Name="youtubeIcon" DockPanel.Dock="Left" CornerRadius="9" Width="30" Height="30" Background="#482532"><TextBlock Text="▶" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#FF8E94"/></Border><TextBlock Name="youtubeName" TextTrimming="CharacterEllipsis" Margin="9,0,0,0" Width="73" Text="YouTube" FontWeight="{DynamicResource ControlWeight}" VerticalAlignment="Center"/><TextBlock Name="youtube" Text="Нет замера" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
-<DockPanel Margin="0,7,10,7"><Border Name="chatgptIcon" DockPanel.Dock="Left" CornerRadius="9" Width="30" Height="30" Background="#183D38"><TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#79EBC8"/></Border><TextBlock Name="chatgptName" TextTrimming="CharacterEllipsis" Margin="9,0,0,0" Width="73" Text="ChatGPT" FontWeight="{DynamicResource ControlWeight}" VerticalAlignment="Center"/><TextBlock Name="chatgpt" Text="Нет замера" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
-<DockPanel Margin="0,7,10,7"><Border Name="telegramStatusIcon" DockPanel.Dock="Left" CornerRadius="9" Width="30" Height="30" Background="#253B52"><TextBlock Text="➤" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="#90CAFF"/></Border><TextBlock Name="telegramStatusName" TextTrimming="CharacterEllipsis" Margin="9,0,0,0" Width="73" Text="Telegram" FontWeight="{DynamicResource ControlWeight}" VerticalAlignment="Center"/><TextBlock Name="telegramStatus" Text="Нет замера" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
-</UniformGrid>
-<TextBlock Name="probeInfo" Style="{StaticResource hint}" Text="Проверка HTTPS по запросу" TextTrimming="CharacterEllipsis"/>
-</StackPanel></Border>
-<Border Style="{StaticResource card}" DockPanel.Dock="Top" Padding="19,10,10,10">
- <Grid>
-  <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="5*"/></Grid.ColumnDefinitions>
-  <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-   <Border Name="profileMode" CornerRadius="10" Background="#101116" Padding="3" AutomationProperties.Name="Выбор профиля">
-    <UniformGrid Columns="2" KeyboardNavigation.TabNavigation="Once">
-     <UniformGrid.Resources>
-      <Style TargetType="RadioButton">
-       <Setter Property="FontSize" Value="13"/>
-       <Setter Property="Foreground" Value="#ADACC1"/>
-       <Setter Property="Cursor" Value="Hand"/>
-       <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
-       <Setter Property="Template">
-        <Setter.Value>
-         <ControlTemplate TargetType="RadioButton">
-          <Border Name="segment" CornerRadius="7" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="6,4">
-           <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
-          <ControlTemplate.Triggers>
-           <Trigger Property="IsMouseOver" Value="True">
-            <Setter TargetName="segment" Property="Background" Value="#232431"/>
-            <Setter Property="Foreground" Value="#F6F6FC"/>
-           </Trigger>
-           <Trigger Property="IsChecked" Value="True">
-            <Setter TargetName="segment" Property="Background" Value="#413661"/>
-            <Setter Property="Foreground" Value="#E7DFFF"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-           </Trigger>
-           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="segment" Property="BorderBrush" Value="#BCA6FF"/></Trigger>
-           <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".7"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
-          </ControlTemplate.Triggers>
-         </ControlTemplate>
-        </Setter.Value>
-       </Setter>
-      </Style>
-     </UniformGrid.Resources>
-     <RadioButton Name="manualStartProfile" Content="Вручную" ToolTip="Запустить выбранный профиль. Сменить режим можно после остановки Zapret."/>
-     <RadioButton Name="autoStartProfile" Content="Автоподбор" AutomationProperties.HelpText="При запуске проверим до пяти профилей прямыми HTTPS-запросами к Discord и YouTube. Сменить режим можно после остановки Zapret."/>
-    </UniformGrid>
-   </Border>
-   <DockPanel Margin="0,7,0,2">
-    <Button Name="goProfiles" Content="Изменить" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,6" ToolTip="Открыть список профилей"/>
-    <TextBlock Name="chosen" Style="{StaticResource title}" TextTrimming="CharacterEllipsis"/>
-   </DockPanel>
-   <TextBlock Name="profileState" Style="{StaticResource hint}" TextTrimming="CharacterEllipsis"/>
-  </StackPanel>
-  <Border Grid.Column="1" CornerRadius="12" Background="#232431" Padding="14,10">
-   <StackPanel VerticalAlignment="Center">
-    <DockPanel>
-     <Button Name="autoDetails" DockPanel.Dock="Right" Visibility="Collapsed" Padding="4,0" Background="Transparent" Foreground="#C5AEFF" FontSize="13" AutomationProperties.Name="Порядок проверки профилей и причины выбора">
-      <TextBlock Text="Как выбираем?" TextDecorations="Underline"/>
-     </Button>
-     <TextBlock Name="adviceHeading" Text="Рекомендация для этой сети" FontSize="13" Foreground="#C5AEFF" FontWeight="SemiBold" VerticalAlignment="Center"/>
+  <Window.Resources><!--Styles--></Window.Resources>
+  <Grid Name="shell" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="38" />
+      <RowDefinition />
+      <RowDefinition Height="38" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Name="rail" Width="188" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <Border Grid.RowSpan="3" Background="#171820" BorderBrush="#2B2C37" BorderThickness="0,0,1,0" />
+    <DockPanel Grid.ColumnSpan="2" Margin="14,0,4,0">
+      <StackPanel Name="systemButtons" DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Name="minimize" FontFamily="Segoe MDL2 Assets" Content="&#xE921;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Свернуть" />
+        <Button Name="maximize" FontFamily="Segoe MDL2 Assets" Content="&#xE922;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Развернуть" />
+        <Button Name="close" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Закрыть" />
+      </StackPanel>
+      <TextBlock Text="ПАНЕЛЬ УПРАВЛЕНИЯ" FontWeight="{DynamicResource ControlWeight}" FontSize="11" Foreground="#A7A8BC" VerticalAlignment="Center" Margin="8,4,0,0" />
     </DockPanel>
-    <DockPanel Margin="0,4,0,4" MinHeight="32">
-     <Button DockPanel.Dock="Right" Name="recommend" Margin="8,0,0,0" Padding="10,6" Background="#BCA6FF" Foreground="#211838"/>
-     <TextBlock Name="suggestion" Style="{StaticResource title}" TextTrimming="CharacterEllipsis"/>
+    <DockPanel Grid.Row="1" Margin="12,4,12,0">
+      <DockPanel DockPanel.Dock="Top" Margin="4,4,4,18" Height="36">
+        <Button DockPanel.Dock="Right" Name="railToggle" FontFamily="Segoe MDL2 Assets" FontSize="16" Padding="0" Width="36" Content="&#xE700;" ToolTip="Свернуть меню" AutomationProperties.Name="Переключить меню" />
+        <StackPanel Name="wordmark" Orientation="Horizontal">
+          <Image Name="brandMark" Width="36" Height="36" />
+          <TextBlock Margin="10,0,0,0" FontSize="21" FontWeight="SemiBold" Text="Zapret" VerticalAlignment="Center" />
+        </StackPanel>
+      </DockPanel>
+      <Button Name="preferences" DockPanel.Dock="Bottom" Tag="&#xE713;" Content="Настройки" Style="{StaticResource nav}" />
+      <StackPanel>
+        <Button Name="home" Tag="&#xE80F;" Content="Главная" Style="{StaticResource nav}" />
+        <Button Name="library" Tag="&#xE8F1;" Content="Профили" Style="{StaticResource nav}" />
+        <Button Name="ai" Tag="&#xE945;" Content="AI DNS" Style="{StaticResource nav}" />
+        <Button Name="telegram" Tag="&#xE724;" Content="Telegram  ↗" Style="{StaticResource nav}" />
+        <Border Background="#343541" Height="1" Margin="8,7" />
+        <Button Name="network" Tag="&#xE9D9;" Content="Мониторинг" Style="{StaticResource nav}" />
+        <Button Name="game" Tag="&#xE7FC;" Content="Игры" Style="{StaticResource nav}" />
+        <Button Name="health" Tag="&#xE90F;" Content="Диагностика" Style="{StaticResource nav}" />
+        <Button Name="events" Tag="&#xE81C;" Content="Журнал" Style="{StaticResource nav}" />
+      </StackPanel>
     </DockPanel>
-    <TextBlock Name="suggestionInfo" Style="{StaticResource hint}" TextTrimming="CharacterEllipsis"/>
-   </StackPanel>
-  </Border>
- </Grid>
-</Border>
-<Grid VerticalAlignment="Center" Margin="2,6,0,0"><DockPanel>
-<Button DockPanel.Dock="Right" Name="speedLink" Content="Графики  →" Background="Transparent" Foreground="#C5AEFF" Padding="9,5"/>
-<TextBlock Name="traffic" VerticalAlignment="Center" Style="{StaticResource hint}" Text="Скорость сети   ·   ожидаем замер"/>
-</DockPanel></Grid></DockPanel>
-<Grid Name="profilePage" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition Width="246"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Border Style="{StaticResource card}" Padding="13,17,13,13"><DockPanel>
-<DockPanel DockPanel.Dock="Top" Margin="6,0,6,14"><Button Name="rename" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,5" ToolTip="Переименовать выбранный профиль (F2)" AutomationProperties.Name="Переименовать профиль"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;"/></Button><Border DockPanel.Dock="Right" CornerRadius="8" Background="#30303F" Padding="9,3"><TextBlock Name="count" Foreground="#D7CEFA" FontWeight="SemiBold"/></Border><TextBlock Style="{StaticResource title}" Text="Профили"/></DockPanel>
-<StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-<Border Height="1" Background="#343541" Margin="4,0,4,10"/>
-<TextBlock Margin="5,0" Style="{StaticResource hint}" TextWrapping="Wrap" Text="Выбор сохраняется сразу и применяется при запуске Zapret."/>
-<Button Name="undo" Visibility="Collapsed" Margin="0,9,0,0" Padding="10,7" HorizontalContentAlignment="Stretch">
- <DockPanel><TextBlock Style="{StaticResource glyph}" Text="&#xE7A7;"/><TextBlock Name="undoLabel" TextTrimming="CharacterEllipsis"/></DockPanel>
-</Button>
-</StackPanel>
-<ListBox Name="profiles" Margin="0,0,-8,0" VirtualizingStackPanel.IsVirtualizing="False" ScrollViewer.CanContentScroll="False" TextSearch.TextPath="Title">
-<ListBox.Template><ControlTemplate TargetType="ListBox">
-<Border Name="surface" Background="#1A1B23" SnapsToDevicePixels="True">
-<ScrollViewer Name="PART_ScrollViewer" Focusable="False" CanContentScroll="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-<ItemsPresenter/>
-</ScrollViewer>
-</Border>
-<ControlTemplate.Triggers>
-<Trigger Property="IsEnabled" Value="False"><Setter TargetName="surface" Property="Opacity" Value="0.90"/></Trigger>
-</ControlTemplate.Triggers></ControlTemplate></ListBox.Template>
-<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Foreground" Value="#D0D0E0"/><Setter Property="Padding" Value="8,6"/><Setter Property="Margin" Value="0,0,2,3"/></Style></ListBox.ItemContainerStyle>
-<ListBox.ItemTemplate><DataTemplate>
-<DockPanel ToolTip="{Binding Hint}">
-<Button Name="star" DockPanel.Dock="Right" Foreground="#8F91AA" Background="Transparent" Padding="5,4" Margin="4,0,-3,0" ToolTip="{Binding Action}" AutomationProperties.Name="{Binding Action}" Focusable="False">
-<TextBlock Name="starIcon" FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE734;"/>
-</Button>
-<TextBlock Name="tick" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" Visibility="Collapsed" Foreground="#C3AAFF" VerticalAlignment="Center"/>
-<Border Name="badge" Width="29" Height="28" Background="#292A35" CornerRadius="8" Margin="0,0,11,0"><TextBlock Name="symbol" FontSize="14" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" Foreground="#A1A4BB" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
-<TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontWeight="{DynamicResource ControlWeight}"/></DockPanel>
-<DataTemplate.Triggers>
-<DataTrigger Binding="{Binding Favorite}" Value="True"><Setter TargetName="starIcon" Property="Text" Value="&#xE735;"/><Setter TargetName="star" Property="Foreground" Value="#FFD478"/></DataTrigger>
-<DataTrigger Binding="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="tick" Property="Visibility" Value="Visible"/><Setter TargetName="badge" Property="Background" Value="#BCA6FF"/><Setter TargetName="symbol" Property="Foreground" Value="#241E39"/></DataTrigger>
-<DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="running"><Setter TargetName="badge" Property="Background" Value="#245243"/><Setter TargetName="symbol" Property="Foreground" Value="#77E5BF"/><Setter TargetName="symbol" Property="Text" Value="&#xE768;"/></DataTrigger>
-</DataTemplate.Triggers></DataTemplate></ListBox.ItemTemplate></ListBox>
-</DockPanel></Border>
-<Border Grid.Column="2" Style="{StaticResource card}"><DockPanel>
-<StackPanel DockPanel.Dock="Top">
-<DockPanel><Button DockPanel.Dock="Right" Name="compare" Background="#BCA6FF" Foreground="#201630" Content="Сравнить профили" Padding="14,9" Margin="8,0,0,0"/><Button DockPanel.Dock="Right" Name="refresh" ToolTip="Обновить историю" AutomationProperties.Name="Обновить историю" Padding="11,8"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="15" Text="&#xE72C;"/></Button><TextBlock Style="{StaticResource title}" Text="История"/></DockPanel>
-<StackPanel Name="historySummary">
-<DockPanel Margin="0,14,0,8"><TextBlock Name="ratio" DockPanel.Dock="Right" Foreground="#CBB8FF" FontWeight="SemiBold"/><TextBlock Name="stats" TextTrimming="CharacterEllipsis" Foreground="#D7D7E8"/></DockPanel>
-<Grid Height="5" Margin="0,0,0,16"><Border Background="#353543" CornerRadius="2.5"/><Border Name="meter" Background="#BCA6FF" CornerRadius="2.5"><Border.RenderTransform><ScaleTransform ScaleX="0"/></Border.RenderTransform></Border></Grid>
-<Grid Margin="4,0,4,0"><Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="Дата и время"  Foreground="#A7A8BC" FontSize="12" /><TextBlock Grid.Column="1" Text="HTTP OK" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" /><TextBlock Grid.Column="2" Text="Ошибки" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" /><TextBlock Grid.Column="3" Name="col3" Text="Пропуск" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" /><TextBlock Grid.Column="4" Name="col4" Text="Ping OK" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" /></Grid>
-<Border Height="1" Background="#30313D" Margin="0,8,0,0"/></StackPanel></StackPanel>
-<DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><Button DockPanel.Dock="Right" Name="source" Padding="10,5" FontSize="12" Content="Архив service.bat"/><TextBlock Name="origin" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
-<Grid>
-<StackPanel Name="emptyHistory" VerticalAlignment="Center" Margin="12" MaxWidth="320">
- <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#C5AEFF" HorizontalAlignment="Center"/>
- <TextBlock Name="emptyProfile" TextTrimming="CharacterEllipsis" TextAlignment="Center" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,6"/>
- <TextBlock Name="emptyHint" Style="{StaticResource hint}" TextAlignment="Center" TextWrapping="Wrap"/>
-</StackPanel>
-<ListBox Name="history"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="0,7"/></Style></ListBox.ItemContainerStyle>
-<ListBox.ItemTemplate><DataTemplate><Grid Margin="4,0,4,0"><Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{Binding Date}"  Foreground="#DEDFEC" FontSize="13" /><TextBlock Grid.Column="1" Text="{Binding Ok}" HorizontalAlignment="Right" Foreground="#78E4C0" FontSize="13" /><TextBlock Grid.Column="2" Text="{Binding Err}" HorizontalAlignment="Right" Foreground="#FF9DA5" FontSize="13" /><TextBlock Grid.Column="3" Text="{Binding Skip}" HorizontalAlignment="Right" Foreground="#B4B5CB" FontSize="13" /><TextBlock Grid.Column="4" Text="{Binding Ping}" HorizontalAlignment="Right" Foreground="#DEDFEC" FontSize="13" /></Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
-</Grid></DockPanel></Border></Grid>
-<ContentControl Name="workspace" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed"/>
-</Grid>
-<Grid Grid.Row="2" Grid.Column="1" Margin="24,0"><TextBlock Name="modeHint" Foreground="#FFCA80" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/><TextBlock Name="note" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></Grid>
-<Grid Name="options" Grid.Column="1" Grid.Row="1" Margin="24,6,24,0" Visibility="Collapsed"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="settingsList">
-<TextBlock Text="Настройки" FontWeight="SemiBold" FontSize="25" Margin="0,0,0,16"/>
-<Border Style="{StaticResource card}"><StackPanel>
-<DockPanel><Button Name="settings" Content="Настроить Happ" DockPanel.Dock="Right"/><TextBlock Text="Панель и подключение" Style="{StaticResource title}"/></DockPanel>
-<CheckBox Name="hide" Margin="0,12" Foreground="#D7D7E5" Content="При закрытии свернуть в трей"/>
-<StackPanel Name="generalSettings"/>
-</StackPanel></Border></StackPanel></ScrollViewer></Grid>
-</Grid></Window>
+    <TextBlock Grid.Row="2" Name="buildLabel" Style="{StaticResource hint}" Margin="20,0,4,0" VerticalAlignment="Center" />
+    <Grid Grid.Column="1" Grid.Row="1" Name="pages" Margin="24,6,24,0">
+      <!--Dashboard-->
+      <!--Library-->
+      <ContentControl Name="workspace" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed" />
+    </Grid>
+    <Grid Grid.Row="2" Grid.Column="1" Margin="24,0">
+      <TextBlock Name="modeHint" Foreground="#FFCA80" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+      <TextBlock Name="note" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </Grid>
+    <!--Options-->
+    <Border Name="toast" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24,16" MaxWidth="410" Padding="14,10" CornerRadius="12" Background="#232431" BorderBrush="#BCA6FF" BorderThickness="1" Visibility="Collapsed" Panel.ZIndex="8">
+      <DockPanel>
+        <Button Name="closeToast" DockPanel.Dock="Right" Padding="8,3" Margin="10,0,0,0" Content="×" ToolTip="Закрыть" AutomationProperties.Name="Закрыть уведомление" />
+        <TextBlock Name="toastText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#F6F6FC" />
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

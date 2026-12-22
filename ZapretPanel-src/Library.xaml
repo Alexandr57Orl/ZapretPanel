@@ -1,0 +1,176 @@
+﻿<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Name="profilePage" Visibility="Collapsed">
+  <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="246" />
+    <ColumnDefinition Width="12" />
+    <ColumnDefinition />
+  </Grid.ColumnDefinitions>
+  <Border Style="{StaticResource card}" Padding="13,17,13,13">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="6,0,6,14">
+        <Button Name="rename" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="8,5" ToolTip="Переименовать выбранный профиль (F2)" AutomationProperties.Name="Переименовать профиль">
+          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;" />
+        </Button>
+        <Border DockPanel.Dock="Right" CornerRadius="8" Background="#30303F" Padding="9,3">
+          <TextBlock Name="count" Foreground="#D7CEFA" FontWeight="SemiBold" />
+        </Border>
+        <TextBlock Style="{StaticResource title}" Text="Профили" />
+      </DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+        <Border Height="1" Background="#343541" Margin="4,0,4,10" />
+        <TextBlock Margin="5,0" Style="{StaticResource hint}" TextWrapping="Wrap" Text="Выбор сохраняется сразу и применяется при запуске Zapret." />
+        <Button Name="undo" Visibility="Collapsed" Margin="0,9,0,0" Padding="10,7" HorizontalContentAlignment="Stretch">
+          <DockPanel>
+            <TextBlock Style="{StaticResource glyph}" Text="&#xE7A7;" />
+            <TextBlock Name="undoLabel" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Button>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Top" Margin="3,0,3,8">
+        <DockPanel>
+          <Button Name="clearSearch" DockPanel.Dock="Right" Content="×" FontSize="18" Padding="10,0" Margin="6,0,0,0" ToolTip="Сбросить фильтры" AutomationProperties.Name="Сбросить фильтры" />
+          <Grid>
+            <TextBox Name="findProfile" Padding="8,6" Background="#232431" Foreground="#F6F6FC" CaretBrush="#F6F6FC" BorderBrush="#454559" AutomationProperties.Name="Поиск профилей" />
+            <TextBlock Name="findHint" Style="{StaticResource hint}" IsHitTestVisible="False" Text="Поиск профилей" VerticalAlignment="Center" Margin="9,0" />
+          </Grid>
+        </DockPanel>
+        <ComboBox Name="sortProfiles" Padding="8,6" Margin="0,7" AutomationProperties.Name="Порядок профилей" />
+        <CheckBox Name="onlyStars" Foreground="#D7D7E5" Content="Только избранные" Margin="0,3" />
+        <TextBlock Name="noProfiles" Visibility="Collapsed" Text="Ничего не найдено" Margin="0,8" Style="{StaticResource hint}" />
+      </StackPanel>
+      <ListBox Name="profiles" Margin="0,0,-8,0" VirtualizingStackPanel.IsVirtualizing="False" ScrollViewer.CanContentScroll="False" TextSearch.TextPath="Title">
+        <ListBox.Template>
+          <ControlTemplate TargetType="ListBox">
+            <Border Name="surface" Background="#1A1B23" SnapsToDevicePixels="True">
+              <ScrollViewer Name="PART_ScrollViewer" Focusable="False" CanContentScroll="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsPresenter />
+              </ScrollViewer>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="surface" Property="Opacity" Value="0.90" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </ListBox.Template>
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="Foreground" Value="#D0D0E0" />
+            <Setter Property="Visibility" Value="{Binding Shown}" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="0,0,2,3" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <DockPanel ToolTip="{Binding Hint}">
+              <Button Name="star" DockPanel.Dock="Right" Foreground="#8F91AA" Background="Transparent" Padding="5,4" Margin="4,0,-3,0" ToolTip="{Binding Action}" AutomationProperties.Name="{Binding Action}" Focusable="False">
+                <TextBlock Name="starIcon" FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE734;" />
+              </Button>
+              <TextBlock Text="{Binding Rating}" DockPanel.Dock="Right" FontSize="12" Foreground="#A7A8BC" VerticalAlignment="Center" Margin="4,0" ToolTip="Успешные запросы за 48 часов" />
+              <TextBlock Name="tick" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" Visibility="Collapsed" Foreground="#C3AAFF" VerticalAlignment="Center" />
+              <Border Name="badge" Width="29" Height="28" Background="#292A35" CornerRadius="8" Margin="0,0,11,0">
+                <TextBlock Name="symbol" FontSize="14" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" Foreground="#A1A4BB" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Border>
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontWeight="{DynamicResource ControlWeight}" />
+            </DockPanel>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding Favorite}" Value="True">
+                <Setter TargetName="starIcon" Property="Text" Value="&#xE735;" />
+                <Setter TargetName="star" Property="Foreground" Value="#FFD478" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter TargetName="tick" Property="Visibility" Value="Visible" />
+                <Setter TargetName="badge" Property="Background" Value="#BCA6FF" />
+                <Setter TargetName="symbol" Property="Foreground" Value="#241E39" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="running">
+                <Setter TargetName="badge" Property="Background" Value="#245243" />
+                <Setter TargetName="symbol" Property="Foreground" Value="#77E5BF" />
+                <Setter TargetName="symbol" Property="Text" Value="&#xE768;" />
+              </DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+  <Border Grid.Column="2" Style="{StaticResource card}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Name="compare" Background="#BCA6FF" Foreground="#201630" Content="Сравнить профили" Padding="14,9" Margin="8,0,0,0" />
+          <Button DockPanel.Dock="Right" Name="refresh" ToolTip="Обновить историю" AutomationProperties.Name="Обновить историю" Padding="11,8">
+            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="15" Text="&#xE72C;" />
+          </Button>
+          <TextBlock Style="{StaticResource title}" Text="История" />
+        </DockPanel>
+        <StackPanel Name="historySummary">
+          <DockPanel Margin="0,14,0,8">
+            <TextBlock Name="ratio" DockPanel.Dock="Right" Foreground="#CBB8FF" FontWeight="SemiBold" />
+            <TextBlock Name="stats" TextTrimming="CharacterEllipsis" Foreground="#D7D7E8" />
+          </DockPanel>
+          <Grid Height="5" Margin="0,0,0,16">
+            <Border Background="#353543" CornerRadius="2.5" />
+            <Border Name="meter" Background="#BCA6FF" CornerRadius="2.5">
+              <Border.RenderTransform>
+                <ScaleTransform ScaleX="0" />
+              </Border.RenderTransform>
+            </Border>
+          </Grid>
+          <Grid Margin="4,0,4,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.55*" />
+              <ColumnDefinition Width="1*" />
+              <ColumnDefinition Width="1*" />
+              <ColumnDefinition Width="1*" />
+              <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Дата и время" Foreground="#A7A8BC" FontSize="12" />
+            <TextBlock Grid.Column="1" Text="HTTP OK" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" />
+            <TextBlock Grid.Column="2" Text="Ошибки" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" />
+            <TextBlock Grid.Column="3" Name="col3" Text="Пропуск" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" />
+            <TextBlock Grid.Column="4" Name="col4" Text="Ping OK" HorizontalAlignment="Right" Foreground="#A7A8BC" FontSize="12" />
+          </Grid>
+          <Border Height="1" Background="#30313D" Margin="0,8,0,0" />
+        </StackPanel>
+      </StackPanel>
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+        <Button DockPanel.Dock="Right" Name="source" Padding="10,5" FontSize="12" Content="Архив service.bat" />
+        <TextBlock Name="origin" Style="{StaticResource hint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+      <Grid>
+        <StackPanel Name="emptyHistory" VerticalAlignment="Center" Margin="12" MaxWidth="320">
+          <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#C5AEFF" HorizontalAlignment="Center" />
+          <TextBlock Name="emptyProfile" TextTrimming="CharacterEllipsis" TextAlignment="Center" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,6" />
+          <TextBlock Name="emptyHint" Style="{StaticResource hint}" TextAlignment="Center" TextWrapping="Wrap" />
+          <Button Name="emptyAction" HorizontalAlignment="Center" Padding="14,8" Margin="0,14,0,0" />
+        </StackPanel>
+        <ListBox Name="history">
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+              <Setter Property="Padding" Value="0,7" />
+            </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="4,0,4,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="1.55*" />
+                  <ColumnDefinition Width="1*" />
+                  <ColumnDefinition Width="1*" />
+                  <ColumnDefinition Width="1*" />
+                  <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Date}" Foreground="#DEDFEC" FontSize="13" />
+                <TextBlock Grid.Column="1" Text="{Binding Ok}" HorizontalAlignment="Right" Foreground="#78E4C0" FontSize="13" />
+                <TextBlock Grid.Column="2" Text="{Binding Err}" HorizontalAlignment="Right" Foreground="#FF9DA5" FontSize="13" />
+                <TextBlock Grid.Column="3" Text="{Binding Skip}" HorizontalAlignment="Right" Foreground="#B4B5CB" FontSize="13" />
+                <TextBlock Grid.Column="4" Text="{Binding Ping}" HorizontalAlignment="Right" Foreground="#DEDFEC" FontSize="13" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </DockPanel>
+  </Border>
+</Grid>
