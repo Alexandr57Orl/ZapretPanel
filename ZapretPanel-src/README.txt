@@ -1,4 +1,4 @@
-﻿ZapretPanel 2.1.0-beta.4 для Windows 10/11 x64 с .NET Framework 4.8
+﻿ZapretPanel 2.1.0-beta.5 для Windows 10/11 x64 с .NET Framework 4.8
 
 Что изменилось в версии 2.1
 

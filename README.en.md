@@ -1,4 +1,4 @@
-# ZapretPanel
+﻿# ZapretPanel
 
 [Русский](README.md) | **English**
 
@@ -11,11 +11,15 @@
 
 Choose a Zapret profile, check whether Discord and YouTube are reachable, and switch between Zapret and Happ from one window.
 
-**[Download ZapretPanel 2.1 Beta 4 for Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.4/ZapretPanel-v2.1.0-beta.4-Windows-x64.zip)** · [Verify SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.4/SHA256SUMS.txt)
+**[Download ZapretPanel 2.1 Beta 5 for Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-Windows-x64.zip)** · [Verify SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/SHA256SUMS.txt)
 
 Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
 
 **Contents:** [Getting started](#getting-started) · [Why ZapretPanel](#why-zapretpanel) · [What's new](#whats-new) · [Screenshots](#screenshots) · [FAQ](#faq) · [Contributing](#contributing) · [Credits](#credits)
+
+[![29-second tour of service checks, profile search and theme switching](docs/screenshots/tour.gif)](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)
+
+**[Download the interactive demo](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)** and open the HTML file in your browser. Try finding ALT1, switching themes and collapsing the sidebar. The demo uses sample data, runs offline and leaves your settings untouched. The interface is in Russian.
 
 ## Getting started
 
@@ -39,13 +43,14 @@ Auto selection is available when Happ is off. Checks are sent directly, without 
 
 ## What's new
 
-**Beta 4** adds a collapsible sidebar, profile search and sorting by rating. Settings now include smooth theme transitions, three accent colours and a compact layout.
+- **Connection quality on the dashboard.** After three checks, you’ll see a rating and a short explanation. Lower latency means faster replies. Select **Подробнее** (Details) to see speed graphs.
+- **Tidier sidebar.** The heading now hides with the labels when you collapse the menu.
 
-**The next version** will show connection quality on the dashboard in plain language. When the sidebar is collapsed, its title will hide together with the labels. These changes are already in the sources; in the Beta 4 ZIP the dashboard still shows a graph.
+**Updating from Beta 4.** Run the panel without administrator privileges. In **Settings → Updates**, enable beta releases and then automatic installation. After installation, exit from the system tray and reopen the panel.
 
 ## Screenshots
 
-| Dashboard (next version) | Light theme |
+| Dashboard | Light theme |
 | --- | --- |
 | ![Dashboard with connection quality](docs/screenshots/preview.png) | ![Light theme](docs/screenshots/light.png) |
 
@@ -76,9 +81,9 @@ This is a beta build assembled locally. Auto-update verifies the archive SHA-256
 </details>
 
 <details>
-<summary>Why does the Beta 4 dashboard differ from the screenshot?</summary>
+<summary>Why do websites load even when the panel reports packet loss?</summary>
 
-The screenshot shows the dashboard from the next sources: the connection quality card is already in the code, while the Beta 4 ZIP still shows a speed graph on the dashboard.
+The rating uses the last ten pings to 1.1.1.1. Some networks block ping replies even when websites work. Select **Проверить** (Check) to test the services directly.
 </details>
 
 <details>
