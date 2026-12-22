@@ -11,7 +11,7 @@
 
 Choose a Zapret profile, check whether Discord and YouTube are reachable, and switch between Zapret and Happ from one window.
 
-**[Download ZapretPanel 2.1 Beta 5 for Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-Windows-x64.zip)** · [Verify SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/SHA256SUMS.txt)
+**[Download ZapretPanel 2.1 Beta 6 for Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.6/ZapretPanel-v2.1.0-beta.6-Windows-x64.zip)** · [Verify SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.6/SHA256SUMS.txt)
 
 Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
 
@@ -43,10 +43,14 @@ Auto selection is available when Happ is off. Checks are sent directly, without 
 
 ## What's new
 
+**Beta 6** fixes button outlines in the panel and Telegram helper. The outline disappears after a mouse click and remains visible when you navigate with Tab.
+
+Beta 5 introduced these dashboard and sidebar changes.
+
 - **Connection quality on the dashboard.** After three checks, you’ll see a rating and a short explanation. Lower latency means faster replies. Select **Подробнее** (Details) to see speed graphs.
 - **Tidier sidebar.** The heading now hides with the labels when you collapse the menu.
 
-**Updating from Beta 4.** Run the panel without administrator privileges. In **Settings → Updates**, enable beta releases and then automatic installation. After installation, exit from the system tray and reopen the panel.
+**Use the full ZIP to upgrade to Beta 6.** Both the panel and the Telegram helper have changed. Close both apps, extract the archive to a new folder and run **ZapretPanel.exe**.
 
 ## Screenshots
 

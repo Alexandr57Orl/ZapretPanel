@@ -64,6 +64,7 @@
           <UniformGrid Columns="2" KeyboardNavigation.TabNavigation="Once">
             <UniformGrid.Resources>
               <Style TargetType="RadioButton">
+                <Setter Property="FocusVisualStyle" Value="{StaticResource keyboardFocus}" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="Foreground" Value="#ADACC1" />
                 <Setter Property="Cursor" Value="Hand" />
@@ -83,9 +84,6 @@
                           <Setter TargetName="segment" Property="Background" Value="#413661" />
                           <Setter Property="Foreground" Value="#E7DFFF" />
                           <Setter Property="FontWeight" Value="SemiBold" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                          <Setter TargetName="segment" Property="BorderBrush" Value="#BCA6FF" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                           <Setter Property="Opacity" Value=".7" />

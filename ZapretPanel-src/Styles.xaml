@@ -27,7 +27,17 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <Style x:Key="keyboardFocus" TargetType="Control">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Border IsHitTestVisible="False" CornerRadius="11" BorderThickness="2" Margin="-3" BorderBrush="#BCA6FF" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource keyboardFocus}" />
     <Setter Property="Background" Value="#2C2E3A" />
     <Setter Property="Foreground" Value="#F2F1FF" />
     <Setter Property="Padding" Value="15,10" />
@@ -36,16 +46,10 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Grid>
-            <Border x:Name="box" CornerRadius="9" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <Border Name="focusRing" IsHitTestVisible="False" CornerRadius="11" BorderThickness="2" Margin="-3" Visibility="Collapsed" BorderBrush="#BCA6FF" />
-          </Grid>
+          <Border x:Name="box" CornerRadius="9" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="focusRing" Property="Visibility" Value="Visible" />
-            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="box" Property="Opacity" Value=".48" />
             </Trigger>
@@ -76,6 +80,7 @@
     </Setter>
   </Style>
   <Style x:Key="mode" TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource keyboardFocus}" />
     <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
@@ -376,6 +381,7 @@
     </Grid>
   </DataTemplate>
   <Style x:Key="nav" TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource keyboardFocus}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="#B4B5CB" />
     <Setter Property="Cursor" Value="Hand" />

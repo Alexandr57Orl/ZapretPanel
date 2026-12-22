@@ -197,7 +197,7 @@ partial class PanelApp
     {
         var about = new StackPanel();
         about.Children.Add(CardTitle("Что нового   ·   " + BuildTag));
-        about.Children.Add(UiText("На главной появилась оценка качества связи. Кнопка «Подробнее» открывает графики. При сворачивании меню заголовок скрывается вместе с подписями."));
+        about.Children.Add(UiText("После клика мышью рамка на кнопках больше не остаётся. При переходе клавишей Tab она показывает, какая кнопка в фокусе. Исправление работает и в окне Telegram."));
         var access = StatusLine(Admin() ? "Панель запущена с правами администратора." : "Обычный режим. Для управления драйвером и правилами DNS понадобится подтверждение Windows.");
         access.Foreground = Color("#C5AEFF");
         about.Children.Add(access);

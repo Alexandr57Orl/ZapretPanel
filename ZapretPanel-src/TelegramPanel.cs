@@ -168,6 +168,16 @@ class TelegramPanel : Window
                 throw new IOException("Процесс не завершился. Проверь значок в трее.");
         }
     }
+    static readonly Style KeyboardFocus = (Style)System.Windows.Markup.XamlReader.Parse(@"
+ <Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Control'>
+  <Setter Property='Template'>
+   <Setter.Value>
+    <ControlTemplate TargetType='Control'>
+     <Border BorderBrush='#BAABFF' BorderThickness='1' CornerRadius='9' IsHitTestVisible='False'/>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>");
     static readonly ControlTemplate DarkButton = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(@"
  <ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Button'>
   <Border x:Name='box' Background='{TemplateBinding Background}' BorderBrush='Transparent' BorderThickness='1' CornerRadius='9'>
@@ -177,7 +187,6 @@ class TelegramPanel : Window
    </Grid>
   </Border>
   <ControlTemplate.Triggers>
-   <Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='box' Property='BorderBrush' Value='#BAABFF'/></Trigger>
    <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='overlay' Property='Background' Value='#18FFFFFF'/></Trigger>
    <Trigger Property='IsPressed' Value='True'><Setter TargetName='overlay' Property='Background' Value='#30000000'/></Trigger>
    <Trigger Property='IsEnabled' Value='False'>
@@ -191,7 +200,7 @@ class TelegramPanel : Window
     bool toggling;
     Button ActionButton(string caption, string bg)
     {
-        var button = new Button { Template = DarkButton, FocusVisualStyle = null, Content = caption, Background = ColorOf(bg), Foreground = Brushes.White, Padding = new Thickness(14, 11, 14, 11), Margin = new Thickness(0, 0, 0, 9), FontSize = 14, FontWeight = FontWeights.SemiBold };
+        var button = new Button { Template = DarkButton, FocusVisualStyle = KeyboardFocus, Content = caption, Background = ColorOf(bg), Foreground = Brushes.White, Padding = new Thickness(14, 11, 14, 11), Margin = new Thickness(0, 0, 0, 9), FontSize = 14, FontWeight = FontWeights.SemiBold };
         body.Children.Add(button);
         return button;
     }
