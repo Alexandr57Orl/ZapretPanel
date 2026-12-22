@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 
 [assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.6")]
+[assembly: AssemblyFileVersion("2.1.0.7")]
 [assembly: AssemblyInformationalVersion(BuildInfo.Version)]
 
 static class BuildInfo

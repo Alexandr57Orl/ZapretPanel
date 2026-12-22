@@ -312,7 +312,7 @@ partial class PanelApp
         {
             Refresh();
         }
-        static async Task<int> PingTarget(IPAddress address)
+        public static async Task<int> PingTarget(IPAddress address)
         {
             try
             {

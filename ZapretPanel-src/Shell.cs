@@ -193,7 +193,9 @@ partial class PanelApp
         SlideMarker(page, id);
         page = id;
         if (id == "home")
-            DrawRates();
+            SampleQuality();
+        else
+            ResetQuality();
         foreach (string key in navigation)
         {
             var b = Btn(key);

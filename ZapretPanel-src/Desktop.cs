@@ -20,7 +20,6 @@ partial class PanelApp
     CheckBox shortcut, alerts, autoChoice;
     bool hotkeyRegistered;
     readonly Stopwatch clock = Stopwatch.StartNew();
-    long lastSample;
     Snapshot previousSample;
     DateTime lastWarning;
     string StartupCommand
@@ -175,9 +174,6 @@ partial class PanelApp
         ConnectionTime(state);
         var before = previousSample;
         previousSample = state;
-        long now = clock.ElapsedMilliseconds;
-        double seconds = (now - lastSample) / 1000.0;
-        lastSample = now;
         if (before == null)
             return;
         if (before.Route && !state.Route && alerts.IsChecked == true && DateTime.UtcNow - lastWarning > TimeSpan.FromMinutes(2))
@@ -187,7 +183,6 @@ partial class PanelApp
         }
         if (before.Key != state.Key)
         {
-            Label("traffic").Text = "Сеть изменилась   ·   ожидаем замер";
             Score choice;
             if (!AutoStartProfile && autoChoice.IsChecked == true && owned == null && !state.External && state.Vpn == VPN.Off &&
                Selected == saved && !aiBusy && dialog == null && settings == null && suggestions.TryGetValue("Сеть " + state.Key, out choice))
@@ -202,18 +197,7 @@ partial class PanelApp
                 ProfileStatus();
                 Note("Выбран профиль для этой сети. Подключение не переключалось.");
             }
-            return;
         }
-        if (!state.Traffic)
-            return;
-        if (!before.Traffic)
-        {
-            Label("traffic").Text = "Ожидаем замер скорости…";
-            return;
-        }
-        if (seconds < .5 || seconds > 75 || state.Received < before.Received || state.Sent < before.Sent)
-            return;
-        ShowRates((state.Received - before.Received) * 8e-6 / seconds, (state.Sent - before.Sent) * 8e-6 / seconds);
     }
     static void TestReleases()
     {

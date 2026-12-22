@@ -1,5 +1,5 @@
 ﻿<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Name="dashboard">
-  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
     <Border DockPanel.Dock="Right" CornerRadius="12" Background="#232431" Padding="12,6" VerticalAlignment="Center">
       <StackPanel Orientation="Horizontal">
         <TextBlock Style="{StaticResource glyph}" Text="&#xE839;" Foreground="#C5AEFF" />
@@ -9,7 +9,7 @@
     <Button DockPanel.Dock="Right" Name="engineLink" Content="zapret2   ▾" Foreground="#C5AEFF" Padding="12,7" Margin="0,0,10,0" VerticalAlignment="Center" />
     <TextBlock FontWeight="SemiBold" FontSize="26" Text="Подключение" />
   </DockPanel>
-  <UniformGrid Columns="3" DockPanel.Dock="Top" Height="105" Margin="0,0,-12,14">
+  <UniformGrid Columns="3" DockPanel.Dock="Top" Height="100" Margin="0,0,-12,14">
     <Button Name="power" Content="Zapret" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}" />
     <Button Name="happ" Content="Happ" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}" />
     <Button Name="dnsTile" Content="AI DNS" Tag="Выключен" Margin="0,0,12,0" Style="{StaticResource mode}" />
@@ -124,19 +124,35 @@
       </Border>
     </Grid>
   </Border>
-  <Grid Margin="0,10,0,0" MaxHeight="104" VerticalAlignment="Stretch">
-    <Border Style="{StaticResource card}" Padding="14,6" VerticalAlignment="Stretch">
-      <DockPanel VerticalAlignment="Center">
-        <Button DockPanel.Dock="Right" Name="speedLink" Content="Графики  →" Background="Transparent" Foreground="#C5AEFF" Padding="9,5" />
-        <TextBlock Name="uptime" DockPanel.Dock="Right" Margin="10,0" VerticalAlignment="Center" Style="{StaticResource hint}" ToolTip="Время наблюдения за текущим подключением" />
-        <Border DockPanel.Dock="Right" Margin="10,0" Width="128" Height="26" ToolTip="Приём и отдача за последние 30 замеров">
-          <Grid ClipToBounds="True">
-            <Polyline Name="rxLine" Stroke="#6DE4BE" StrokeThickness="1.7" StrokeLineJoin="Round" />
-            <Polyline Name="txLine" Stroke="#BCA6FF" StrokeThickness="1.7" StrokeLineJoin="Round" />
-          </Grid>
-        </Border>
-        <TextBlock Name="traffic" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Style="{StaticResource hint}" Text="Скорость сети   ·   ожидаем замер" />
-      </DockPanel>
-    </Border>
-  </Grid>
+  <Border Style="{StaticResource card}" Margin="0,10,0,0" MaxHeight="104" Padding="15,6">
+    <Grid VerticalAlignment="Center">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition Width="82" />
+        <ColumnDefinition Width="84" />
+        <ColumnDefinition Width="88" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,10,0" VerticalAlignment="Center" ToolTip="Качество связи с 1.1.1.1. Доступность сайтов проверяется отдельно.">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse Width="9" Height="9" Margin="0,0,9,0" Fill="{Binding Foreground, ElementName=qualityTitle}" />
+          <TextBlock Name="qualityTitle" FontSize="16" FontWeight="SemiBold" Text="Качество связи" Foreground="#B5B6CE" />
+        </StackPanel>
+        <TextBlock Name="qualityHint" Text="Собираем замеры…" Margin="0,3,0,0" Style="{StaticResource hint}" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" ToolTip="Время до 1.1.1.1 и обратно. Чем меньше, тем быстрее отклик. Показана медиана ответов.">
+        <TextBlock Text="Задержка" Style="{StaticResource hint}" />
+        <TextBlock Name="qualityDelay" Text="—" FontWeight="SemiBold" Margin="0,3,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" ToolTip="Доля проверок без ответа за 1,15 с. ICMP может быть ограничен сетью. Это не потери пакетов в игре.">
+        <TextBlock Text="Без ответа" Style="{StaticResource hint}" />
+        <TextBlock Name="qualityLoss" Text="—" FontWeight="SemiBold" Margin="0,3,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="3" ToolTip="Сколько времени панель наблюдает за текущим режимом подключения.">
+        <TextBlock Name="uptimeMode" Text="Время" Style="{StaticResource hint}" />
+        <TextBlock Name="uptime" Text="—" FontWeight="SemiBold" Margin="0,3,0,0" />
+      </StackPanel>
+      <Button Grid.Column="4" Name="speedLink" VerticalAlignment="Center" Content="Подробнее  →" ToolTip="Открыть мониторинг сети и графики" Foreground="#C5AEFF" Padding="10,7" />
+    </Grid>
+  </Border>
 </DockPanel>

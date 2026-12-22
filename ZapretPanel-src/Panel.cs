@@ -489,6 +489,7 @@ partial class PanelApp
             string before = CurrentNetwork;
             TrackNetwork(state);
             current = state;
+            SampleQuality();
             if (before != CurrentNetwork)
                 UpdatePlan();
             var net = Label("net");
@@ -505,6 +506,7 @@ partial class PanelApp
             current = null;
             UpdatePlan();
             Note(e.Message);
+            ResetQuality();
             Log("poll " + e.GetType().Name);
         }
         if (!switching && owned != null && owned.HasExited)
@@ -667,12 +669,16 @@ partial class PanelApp
         w.IsVisibleChanged += delegate
         {
             Schedule();
+            if (!w.IsVisible || w.WindowState == WindowState.Minimized)
+                ResetQuality();
             if (networkView != null)
                 networkView.Resume();
         };
         w.StateChanged += delegate
         {
             Schedule();
+            if (!w.IsVisible || w.WindowState == WindowState.Minimized)
+                ResetQuality();
             if (networkView != null)
                 networkView.Resume();
             if (w.WindowState != WindowState.Minimized && !comparing)
@@ -972,6 +978,13 @@ partial class PanelApp
         grid.UpdateLayout();
         if (Ui<DockPanel>("dashboard").ActualHeight < 480)
             throw new Exception("Home does not fit");
+        foreach (string id in new[] { "qualityTitle", "qualityHint", "qualityDelay", "qualityLoss", "uptime" })
+        {
+            var field = Label(id);
+            var origin = field.TranslatePoint(new Point(), grid);
+            if (origin.Y + field.ActualHeight > 640 - 38 || field.ActualHeight < 14 || origin.X + field.ActualWidth > 956)
+                throw new Exception("Quality field clipped: " + id);
+        }
         foreach (string id in serviceIds)
         {
             var label = Label(id);

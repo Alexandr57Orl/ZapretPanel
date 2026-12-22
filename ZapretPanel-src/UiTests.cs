@@ -12,11 +12,9 @@ partial class PanelApp
     void PreviewDashboard()
     {
         // Synthetic data stays inside the offline screenshot test.
-        for (int i = 0; i < 38; i++)
-            ShowRates(18 + 8 * Math.Sin(i * .81) + 4 * Math.Cos(i * .4), 4 + 2 * Math.Sin(i * .62));
-        if (rates.Count != 30)
-            throw new Exception("Rate history not bounded");
-        Label("uptime").Text = "Happ  0:24:11";
+        TestQuality();
+        Label("uptimeMode").Text = "Happ";
+        Label("uptime").Text = "0:24:11";
         for (int i = 0; i < serviceIds.Length; i++)
         {
             var result = HttpStatus(i == 2 ? 403 : 200);
@@ -24,6 +22,34 @@ partial class PanelApp
             Label(serviceIds[i]).Foreground = Color(ProbeColor(result));
         }
         Label("probeInfo").Text = "Проверено в 14:32:08   ·   403 · Сайт отклонил запрос панели. Проверьте в браузере.";
+    }
+
+    void TestQuality()
+    {
+        Action<string, int[]> check = (expected, samples) =>
+        {
+            ResetQuality();
+            for (int i = 0; i < samples.Length; i++)
+                AddQualitySample(samples[i], 2 * i);
+            RenderQuality();
+            if (Label("qualityTitle").Text != expected)
+                throw new Exception("Quality rating: " + expected);
+        };
+        check("Качество связи", new[] { 18, 23 });
+        check("Нет данных", new[] { -1, -1, -1 });
+        check("Нет данных", new[] { 31, 32, 33, -1, -1, -1 });
+        check("Плохое соединение", new[] { 202, 231, 210 });
+        check("Плохое соединение", new[] { -1, 34, -1 });
+        check("Нестабильное соединение", new[] { 20, 95, 22 });
+        check("Нестабильное соединение", new[] { 20, -1, 22, 20 });
+        if (Label("qualityLoss").Text != "25%")
+            throw new Exception("Missing pings");
+        check("Среднее качество связи", new[] { 110, 120, 114 });
+        check("Хорошее соединение", new[] { 60, 61, 63 });
+        check("Отличное соединение", new[] { -1, 29, 30, 34, 31, 32, 33, 30, 32, 34, 33 });
+        if (qualitySamples.Count != QualityWindow || Label("qualityDelay").Text != "32 мс" || Label("qualityLoss").Text != "0%")
+            throw new Exception("Quality window");
+        Console.WriteLine("Quality ratings, jitter, missing responses and sample window OK");
     }
 
     void TestProfileFilters()

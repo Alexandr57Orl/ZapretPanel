@@ -14,7 +14,7 @@ partial class PanelApp
 {
     class Snapshot
     {
-        public VPN Vpn; public bool External; public string Network, Key; public long Received, Sent; public bool Route, Traffic;
+        public VPN Vpn; public bool External; public string Network, Key; public bool Route;
     }
     Snapshot current;
     int revision;
@@ -60,24 +60,17 @@ partial class PanelApp
         // Periodic refreshes share a slow OS query. Recheck before any mode change.
         if (poll == null || poll.IsCompleted || switching)
         {
-            bool traffic = w.IsVisible && w.WindowState != WindowState.Minimized;
             poll = Task.Run(() =>
             {
                 var up = NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback).ToArray();
                 var vpn = VpnState(up.Any(IsHapp));
                 string names = String.Join("   /   ", up.Select(n => n.Name));
-                var state = new Snapshot { Traffic = traffic, Key = NetworkId(up), Vpn = vpn, External = External(), Network = names == "" ? "Сеть недоступна" : names };
+                var state = new Snapshot { Key = NetworkId(up), Vpn = vpn, External = External(), Network = names == "" ? "Сеть недоступна" : names };
                 foreach (var nic in up)
                     try
                     {
                         if (nic.GetIPProperties().GatewayAddresses.Count > 0)
                             state.Route = true;
-                        if (traffic && (nic.NetworkInterfaceType == NetworkInterfaceType.Ethernet || nic.NetworkInterfaceType == NetworkInterfaceType.Wireless80211))
-                        {
-                            var stats = nic.GetIPv4Statistics();
-                            state.Received += stats.BytesReceived;
-                            state.Sent += stats.BytesSent;
-                        }
                     }
                     catch (NetworkInformationException) { }
                     catch (NotSupportedException) { }
