@@ -11,14 +11,14 @@
       <ColumnDefinition />
     </Grid.ColumnDefinitions>
     <Border Grid.RowSpan="3" Background="#171820" BorderBrush="#2B2C37" BorderThickness="0,0,1,0" />
-    <DockPanel Grid.ColumnSpan="2" Margin="14,0,4,0">
-      <StackPanel Name="systemButtons" DockPanel.Dock="Right" Orientation="Horizontal">
+    <TextBlock Name="railCaption" Text="ПАНЕЛЬ УПРАВЛЕНИЯ" Visibility="{DynamicResource NavCaptions}"
+               FontWeight="{DynamicResource ControlWeight}" FontSize="11" Foreground="#A7A8BC"
+               VerticalAlignment="Center" Margin="22,4,4,0" TextTrimming="CharacterEllipsis" />
+    <StackPanel Name="systemButtons" Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,4,0" Orientation="Horizontal">
         <Button Name="minimize" FontFamily="Segoe MDL2 Assets" Content="&#xE921;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Свернуть" />
         <Button Name="maximize" FontFamily="Segoe MDL2 Assets" Content="&#xE922;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Развернуть" />
         <Button Name="close" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" FontSize="12" Width="42" Background="Transparent" Padding="0" Margin="1,4" ToolTip="Закрыть" />
-      </StackPanel>
-      <TextBlock Text="ПАНЕЛЬ УПРАВЛЕНИЯ" FontWeight="{DynamicResource ControlWeight}" FontSize="11" Foreground="#A7A8BC" VerticalAlignment="Center" Margin="8,4,0,0" />
-    </DockPanel>
+    </StackPanel>
     <DockPanel Grid.Row="1" Margin="12,4,12,0">
       <DockPanel DockPanel.Dock="Top" Margin="4,4,4,18" Height="36">
         <Button DockPanel.Dock="Right" Name="railToggle" FontFamily="Segoe MDL2 Assets" FontSize="16" Padding="0" Width="36" Content="&#xE700;" ToolTip="Свернуть меню" AutomationProperties.Name="Переключить меню" />

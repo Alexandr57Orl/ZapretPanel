@@ -86,6 +86,10 @@ partial class PanelApp
     {
         bool before = light;
         Btn("railToggle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        w.UpdateLayout();
+        if (Label("railCaption").Visibility != Visibility.Collapsed || !Btn("railToggle").IsVisible)
+            throw new Exception("Collapsed menu caption");
+        SaveSettingsPreview("collapsed");
         var options = Ui<ComboBox>("accentChoice");
         options.SelectedIndex = 2;
         w.UpdateLayout();
@@ -100,7 +104,12 @@ partial class PanelApp
             throw new Exception("Notification timer leaked");
         options.SelectedIndex = 0;
         Btn("railToggle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Console.WriteLine("Collapsed navigation, accent and dismissible notifications OK");
+        w.UpdateLayout();
+        var caption = Label("railCaption");
+        double right = caption.TranslatePoint(new Point(caption.ActualWidth, 0), Ui<Grid>("shell")).X;
+        if (!caption.IsVisible || right > Ui<ColumnDefinition>("rail").ActualWidth)
+            throw new Exception("Expanded menu caption");
+        Console.WriteLine("Navigation caption, accent and dismissible notifications OK");
     }
 
     async Task TestSettingsLayout()
