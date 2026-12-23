@@ -2,7 +2,7 @@
 
 [Русский](README.md) | [English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/KromskoyCode/ZapretPanel?include_prereleases&label=release)](https://github.com/KromskoyCode/ZapretPanel/releases)
+[![Release v2.1.0-beta.7](https://img.shields.io/badge/release-v2.1.0--beta.7-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.7)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
