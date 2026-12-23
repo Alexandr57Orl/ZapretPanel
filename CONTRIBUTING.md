@@ -10,7 +10,7 @@
 
 Для запуска полной панели нужен комплект релиза: рядом с `ZapretPanel.exe` должны лежать `bin`, `lists`, `utils` и `zapret2`. Публичный репозиторий содержит исходники, документацию и тесты, но не сторонние бинарные компоненты и списки. Поэтому для локальной проверки UI:
 
-1. Скачайте полный ZIP со страницы [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases).
+1. Скачайте полный ZIP со страницы [Releases](https://github.com/KromskoyCode/ZapretPanel/releases).
 2. Распакуйте его целиком в новую папку.
 3. Замените папку `ZapretPanel-src` исходниками из репозитория.
 
@@ -49,7 +49,7 @@
 
 ## Ошибки и уязвимости
 
-- Обычные ошибки и предложения — через [Issues](https://github.com/Alexandr57Orl/ZapretPanel/issues).
+- Обычные ошибки и предложения — через [Issues](https://github.com/KromskoyCode/ZapretPanel/issues).
 - Уязвимости и утечки — приватно, по инструкции в [SECURITY.md](SECURITY.md).
 
 Планы проекта — в [ROADMAP.md](ROADMAP.md).

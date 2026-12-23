@@ -527,20 +527,19 @@ partial class PanelApp
         if (timer.Interval != next)
             timer.Interval = next;
     }
-    void OnTrayLoaded(object sender, RoutedEventArgs e)
-    {
-        w.Loaded -= OnTrayLoaded;
-        w.Dispatcher.BeginInvoke(new Action(() => { w.Hide(); w.ShowInTaskbar = true; }));
-    }
     void Show()
     {
+        bool cancelled = loginPending && !cancelLogin;
+        cancelLogin = true;
         w.Show();
         w.WindowState = WindowState.Normal;
         w.Activate();
+        if (cancelled)
+            Notify("Вы открыли панель. Автоподключение отменено.");
         if (!comparing)
             Update();
     }
-    void Run()
+    void Run(bool resumeLogin = false)
     {
         var app = Application.Current;
         tray = new Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location), Visible = true };
@@ -709,13 +708,22 @@ partial class PanelApp
         timer.Start();
         if (Assembly.GetExecutingAssembly().GetName().Name == "ZapretPanel")
             StartUpdates();
-        if (Environment.GetCommandLineArgs().Skip(1).Any(a => a == "--tray"))
+        if (resumeLogin || Environment.GetCommandLineArgs().Skip(1).Any(a => a == "--tray"))
         {
             w.WindowState = WindowState.Minimized;
             w.ShowInTaskbar = false;
-
-
-            w.Loaded += OnTrayLoaded;
+            RoutedEventHandler onLoaded = null;
+            onLoaded = delegate
+            {
+                w.Loaded -= onLoaded;
+                w.Dispatcher.BeginInvoke(new Action(async () =>
+                {
+                    w.Hide();
+                    w.ShowInTaskbar = true;
+                    await ConnectAtLogin(resumeLogin);
+                }));
+            };
+            w.Loaded += onLoaded;
         }
         app.Run(w);
     }
@@ -778,7 +786,8 @@ partial class PanelApp
                 string dir = test ? args[1] : AppDomain.CurrentDomain.BaseDirectory;
                 string file = test ? Path.Combine(Path.GetTempPath(), "ZapretPanelCheck-" + Guid.NewGuid(), "demo.ini") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"ZapretPanel\settings.ini");
                 Window splash = null;
-                if (!test && !args.Contains("--tray"))
+                bool resumeLogin = resume && args[1] == "login";
+                if (!test && !resumeLogin && !args.Contains("--tray"))
                     splash = Splash();
                 if (test && Environment.GetEnvironmentVariable("ZP_TEST_LIGHT") == "1")
                 {
@@ -842,7 +851,7 @@ partial class PanelApp
                 if (test)
                     panel.Test();
                 else
-                    panel.Run();
+                    panel.Run(resumeLogin);
             }
             return 0;
         }

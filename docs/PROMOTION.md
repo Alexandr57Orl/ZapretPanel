@@ -12,7 +12,7 @@
 Панель управления Zapret для Windows: автоподбор профилей, проверка Discord и YouTube, переключение Zapret и Happ.
 ```
 
-**Website:** выберите один вариант — свежий релиз `https://github.com/Alexandr57Orl/ZapretPanel/releases/latest` или руководство `https://github.com/Alexandr57Orl/ZapretPanel/blob/main/docs/guide.md`.
+**Website:** выберите один вариант — свежий релиз `https://github.com/KromskoyCode/ZapretPanel/releases/latest` или руководство `https://github.com/KromskoyCode/ZapretPanel/blob/main/docs/guide.md`.
 
 **Topics (скопировать списком в поле Topics):**
 
@@ -42,9 +42,9 @@ zapret2
 То же через GitHub CLI:
 
 ```powershell
-gh repo edit Alexandr57Orl/ZapretPanel `
+gh repo edit KromskoyCode/ZapretPanel `
   --description "Панель управления Zapret для Windows: автоподбор профилей, проверка Discord и YouTube, переключение Zapret и Happ." `
-  --homepage "https://github.com/Alexandr57Orl/ZapretPanel/releases/latest" `
+  --homepage "https://github.com/KromskoyCode/ZapretPanel/releases/latest" `
   --add-topic zapret,zapret-panel,zapret-discord-youtube,flowseal,dpi-bypass,deep-packet-inspection,censorship-circumvention,discord,youtube,telegram,bypass,windows,windows-10,windows-11,wpf,csharp,dotnet,net-framework-4-8,winws,zapret2
 ```
 
@@ -112,7 +112,7 @@ gh repo edit Alexandr57Orl/ZapretPanel `
 
 Автоподбор, проверка Discord/YouTube, история сравнений, тёмная и светлая темы. Бета, сборка без подписи, SHA-256 в релизе.
 
-Репозиторий: https://github.com/Alexandr57Orl/ZapretPanel
+Репозиторий: https://github.com/KromskoyCode/ZapretPanel
 ```
 
 ### 4PDA, Reddit и тематические подборки

@@ -2,24 +2,24 @@
 
 [Русский](README.md) | [English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/Alexandr57Orl/ZapretPanel?include_prereleases&label=release)](https://github.com/Alexandr57Orl/ZapretPanel/releases)
-[![Downloads](https://img.shields.io/github/downloads/Alexandr57Orl/ZapretPanel/total?label=downloads)](https://github.com/Alexandr57Orl/ZapretPanel/releases)
-[![Stars](https://img.shields.io/github/stars/Alexandr57Orl/ZapretPanel?label=stars)](https://github.com/Alexandr57Orl/ZapretPanel/stargazers)
-[![CI](https://github.com/Alexandr57Orl/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/Alexandr57Orl/ZapretPanel/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/KromskoyCode/ZapretPanel?include_prereleases&label=release)](https://github.com/KromskoyCode/ZapretPanel/releases)
+[![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
+[![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
+[![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D6)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 
 Выберите профиль Zapret, проверьте доступность Discord и YouTube и переключайтесь между Zapret и Happ в одном окне.
 
-**[Скачать ZapretPanel 2.1 Beta 6 для Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.6/ZapretPanel-v2.1.0-beta.6-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.6/SHA256SUMS.txt)
+**[Скачать ZapretPanel 2.1 Beta 7 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.7/ZapretPanel-v2.1.0-beta.7-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.7/SHA256SUMS.txt)
 
 Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без цифровой подписи
 
 **Содержание:** [Как начать](#как-начать) · [Почему ZapretPanel](#почему-zapretpanel) · [Что нового](#что-нового) · [Скриншоты](#скриншоты) · [FAQ](#частые-вопросы) · [Участие](#участие) · [Благодарности](#благодарности)
 
-[![Обзор за 29 секунд — проверка сервисов, поиск профиля и смена темы](docs/screenshots/tour.gif)](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)
+[![Обзор за 29 секунд — проверка сервисов, поиск профиля и смена темы](docs/screenshots/tour.gif)](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)
 
-**[Скачать интерактивное демо](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)** и открыть HTML в браузере. Попробуйте найти профиль ALT1, переключить тему и свернуть меню. Демо работает офлайн на примерах и не меняет настройки компьютера.
+**[Скачать интерактивное демо](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)** и открыть HTML в браузере. Попробуйте найти профиль ALT1, переключить тему и свернуть меню. Демо работает офлайн на примерах и не меняет настройки компьютера.
 
 ## Как начать
 
@@ -30,7 +30,7 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 Автоподбор доступен при выключенном Happ. Проверки идут напрямую, без системного прокси.
 
 > [!IMPORTANT]
-> Сборка не имеет цифровой подписи, поэтому Windows SmartScreen может показать предупреждение. Скачивайте архив только со страницы [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases) и сверяйте SHA-256 с `SHA256SUMS.txt`.
+> Сборка не имеет цифровой подписи, поэтому Windows SmartScreen может показать предупреждение. Скачивайте архив только со страницы [Releases](https://github.com/KromskoyCode/ZapretPanel/releases) и сверяйте SHA-256 с `SHA256SUMS.txt`.
 
 ## Почему ZapretPanel
 
@@ -43,14 +43,15 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 
 ## Что нового
 
-**Beta 6** исправляет подсветку кнопок в панели и окне Telegram. Рамка больше не остаётся после клика мышью. При навигации клавишей Tab она по-прежнему видна.
+**В Beta 7 появился раздел «Настройки → Автозапуск».** Выберите, что произойдёт при входе в Windows.
 
-В Beta 5 мы обновили главную и меню.
+- Оставьте панель в трее, запустите Zapret или восстановите последнее подключение Zapret или Happ из панели.
+- Подключайтесь сразу или дайте сети 5, 10 или 30 секунд на запуск.
+- Для запуска Zapret подтвердите запрос Windows на права администратора. По умолчанию автозапуск выключен.
 
-- **Качество связи на главной.** Через три замера появится оценка и пояснение. Чем меньше задержка, тем быстрее приходит ответ. Графики скорости доступны по кнопке **Подробнее**.
-- **Аккуратное боковое меню.** При сворачивании заголовок «Панель управления» скрывается вместе с подписями.
+![Настройки автозапуска с задержкой подключения 10 секунд](docs/screenshots/startup.png)
 
-**Для перехода на Beta 6 нужен полный ZIP.** Обновились и панель, и окно Telegram. Закройте оба приложения, распакуйте архив в новую папку и запустите **ZapretPanel.exe**.
+**Как перейти на Beta 7.** Скачайте полный ZIP вручную. Старые версии проверяют обновления по прежнему адресу GitHub. Если автозапуск включён, отключите его в старой копии перед переносом и включите в новой. [Подробнее об автозапуске](docs/guide.md#автозапуск).
 
 ## Скриншоты
 
@@ -69,7 +70,7 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 <details>
 <summary>Windows SmartScreen или антивирус ругается. Это нормально?</summary>
 
-Сборка не подписана цифровым сертификатом, поэтому SmartScreen предупреждает о неизвестном издателе. Скачивайте ZIP только со страницы [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases), сверяйте SHA-256 с `SHA256SUMS.txt`. Если не доверяете готовой сборке, соберите панель из исходников по [руководству](docs/guide.md).
+Сборка не подписана цифровым сертификатом, поэтому SmartScreen предупреждает о неизвестном издателе. Скачивайте ZIP только со страницы [Releases](https://github.com/KromskoyCode/ZapretPanel/releases), сверяйте SHA-256 с `SHA256SUMS.txt`. Если не доверяете готовой сборке, соберите панель из исходников по [руководству](docs/guide.md).
 </details>
 
 <details>

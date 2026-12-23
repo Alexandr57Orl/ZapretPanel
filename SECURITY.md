@@ -10,9 +10,9 @@
 
 Используйте приватный отчёт GitHub Security Advisories:
 
-https://github.com/Alexandr57Orl/ZapretPanel/security/advisories/new
+https://github.com/KromskoyCode/ZapretPanel/security/advisories/new
 
-Если форма недоступна, напишите владельцу репозитория через его профиль GitHub: https://github.com/Alexandr57Orl
+Если форма недоступна, напишите владельцу репозитория через его профиль GitHub: https://github.com/KromskoyCode
 
 В отчёте укажите:
 
@@ -34,6 +34,6 @@ https://github.com/Alexandr57Orl/ZapretPanel/security/advisories/new
 
 ## Известные особенности
 
-Сборки не подписаны цифровым сертификатом. Это указано в README и CHANGELOG и само по себе не является уязвимостью. Если файл скачан не со страницы [Releases](https://github.com/Alexandr57Orl/ZapretPanel/releases) или его SHA-256 не совпадает с `SHA256SUMS.txt`, не запускайте его.
+Сборки не подписаны цифровым сертификатом. Это указано в README и CHANGELOG и само по себе не является уязвимостью. Если файл скачан не со страницы [Releases](https://github.com/KromskoyCode/ZapretPanel/releases) или его SHA-256 не совпадает с `SHA256SUMS.txt`, не запускайте его.
 
 Мы постараемся подтвердить получение отчёта и сообщить о статусе после проверки. Пожалуйста, не раскрывайте детали уязвимости до выхода исправления.

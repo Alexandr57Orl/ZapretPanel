@@ -147,12 +147,57 @@ partial class PanelApp
         await Task.Delay(ThemeFadeMs + 100);
         reduceMotion = true;
         var tabs = Ui<WrapPanel>("settingsTabs");
-        ((Button)tabs.Children[4]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        TestLogin(tabs);
+        ((Button)tabs.Children[5]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         w.UpdateLayout();
         double offset = actions.TranslatePoint(new Point(), viewer).Y;
         if (offset < 0 || offset + actions.ActualHeight > viewer.ActualHeight)
             throw new Exception("Updates jump");
         reduceMotion = false;
+    }
+
+    void TestLogin(WrapPanel tabs)
+    {
+        int mode, delay;
+        foreach (int action in new[] { 0, 1, 2 })
+            foreach (int seconds in LoginDelays)
+                if (!ReadLogin(LoginCommand(action, seconds), out mode, out delay) ||
+                    mode != action || delay != (action == 0 ? 0 : seconds))
+                    throw new Exception("Login command");
+        if (ReadLogin(TrayCommand + " --zapret -1", out mode, out delay) ||
+            ReadLogin("another.exe --tray", out mode, out delay) ||
+            LoginAvailable(new Snapshot { External = true }) || LoginAvailable(new Snapshot { Vpn = VPN.Pending }) ||
+            LoginAvailable(new Snapshot { Vpn = VPN.On }) || !LoginAvailable(new Snapshot { Vpn = VPN.Off }))
+            throw new Exception("Login guard");
+        if (LoginTarget(0, "Zapret", false) != "" || LoginTarget(1, "Happ", false) != "Zapret" ||
+            LoginTarget(2, "Happ", false) != "Happ" || LoginTarget(2, "", false) != "" ||
+            LoginTarget(2, "Zapret", true) != "Zapret" || LoginTarget(2, "Happ", true) != "")
+            throw new Exception("Login target");
+        var enabled = Ui<CheckBox>("loginEnabled");
+        var actionBox = Ui<ComboBox>("loginAction");
+        var wait = Ui<ComboBox>("loginWait");
+        if (enabled.IsChecked != false || actionBox.IsVisible)
+            throw new Exception("Login defaults");
+        enabled.IsChecked = true;
+        enabled.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (wait.IsVisible || !actionBox.IsVisible)
+            throw new Exception("Tray only");
+        RememberConnection("Happ");
+        if (LastConnection() != "Happ")
+            throw new Exception("Happ restore");
+        RememberConnection("");
+        if (LastConnection() != "")
+            throw new Exception("Manual stop");
+        RememberConnection("Zapret");
+        actionBox.SelectedIndex = 2;
+        wait.SelectedIndex = 2;
+        w.UpdateLayout();
+        ((Button)tabs.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        w.UpdateLayout();
+        if (!wait.IsVisible || LastConnection() != "Zapret")
+            throw new Exception("Login restore");
+        SaveSettingsPreview("startup");
+        Console.WriteLine("Login modes, delays, restore and guards OK");
     }
 
     void SaveSettingsPreview(string section)

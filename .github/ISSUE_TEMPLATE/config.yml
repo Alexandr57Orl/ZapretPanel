@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Руководство по ZapretPanel
-    url: https://github.com/Alexandr57Orl/ZapretPanel/blob/main/docs/guide.md
+    url: https://github.com/KromskoyCode/ZapretPanel/blob/main/docs/guide.md
     about: Установка, выбор профиля, AI DNS, диагностика и обновление
   - name: Сообщить об уязвимости
-    url: https://github.com/Alexandr57Orl/ZapretPanel/security/advisories/new
+    url: https://github.com/KromskoyCode/ZapretPanel/security/advisories/new
     about: Приватный отчёт об уязвимости
   - name: Планы проекта
-    url: https://github.com/Alexandr57Orl/ZapretPanel/blob/main/ROADMAP.md
+    url: https://github.com/KromskoyCode/ZapretPanel/blob/main/ROADMAP.md
     about: Ближайшие изменения и идеи

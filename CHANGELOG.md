@@ -1,4 +1,10 @@
-﻿# ZapretPanel 2.1 Beta 6
+﻿# ZapretPanel 2.1 Beta 7
+
+В **Настройки → Автозапуск** можно выбрать запуск в трее, запуск Zapret или восстановление последнего подключения Zapret или Happ. Подключение запускается сразу либо через 5, 10 или 30 секунд. При запуске Zapret нужно подтвердить запрос Windows. По умолчанию автозапуск выключен.
+
+Проверка обновлений переведена на [KromskoyCode/ZapretPanel](https://github.com/KromskoyCode/ZapretPanel/releases). Для перехода со старого адреса скачайте архив вручную. Если автозапуск уже включён, перед переносом отключите его в старой папке и включите в новой.
+
+# ZapretPanel 2.1 Beta 6
 
 ## Исправление подсветки кнопок
 
@@ -8,7 +14,7 @@
 
 **Для перехода с Beta 5 и более ранних версий нужен полный ZIP.** Обновились оба приложения, а встроенное обновление заменяет только основную панель.
 
-1. [Скачайте архив для Windows x64](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.6/ZapretPanel-v2.1.0-beta.6-Windows-x64.zip) и сверьте [SHA-256](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.6/SHA256SUMS.txt).
+1. [Скачайте архив для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.6/ZapretPanel-v2.1.0-beta.6-Windows-x64.zip) и сверьте [SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.6/SHA256SUMS.txt).
 2. Закройте панель через трей и выйдите из окна управления Telegram.
 3. Распакуйте весь архив в новую папку и запустите **ZapretPanel.exe**.
 
@@ -27,7 +33,7 @@ Windows 10 и 11 x64, .NET Framework 4.8. Предварительная сбо�
 
 В Beta 4 откройте «Настройки → Обновления» в обычном режиме без повышения прав. Включите «Учитывать бета-версии», затем автоматическую установку. После установки выйдите через трей и запустите панель снова. Компоненты Beta 4 совместимы с Beta 5.
 
-Для ручной установки скачайте **ZapretPanel-v2.1.0-beta.5-Windows-x64.zip**, сверьте SHA-256 с [контрольной суммой](https://github.com/Alexandr57Orl/ZapretPanel/releases/download/v2.1.0-beta.5/SHA256SUMS.txt), распакуйте весь архив в новую папку и откройте **ZapretPanel.exe**.
+Для ручной установки скачайте **ZapretPanel-v2.1.0-beta.5-Windows-x64.zip**, сверьте SHA-256 с [контрольной суммой](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/SHA256SUMS.txt), распакуйте весь архив в новую папку и откройте **ZapretPanel.exe**.
 
 Windows 10 и 11 x64, .NET Framework 4.8. Предварительная сборка без цифровой подписи. Версия файла панели 2.1.0.9.
 

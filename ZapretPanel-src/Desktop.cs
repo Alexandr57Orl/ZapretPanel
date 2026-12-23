@@ -4,15 +4,11 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Controls;
-using System.Reflection;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
 
 partial class PanelApp
 {
-    const string RunPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    const string StartupValue = "ZapretPanel";
     const int ShortcutId = 0x5A12;
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hwnd, int id);
@@ -22,13 +18,6 @@ partial class PanelApp
     readonly Stopwatch clock = Stopwatch.StartNew();
     Snapshot previousSample;
     DateTime lastWarning;
-    string StartupCommand
-    {
-        get
-        {
-            return "\"" + Assembly.GetExecutingAssembly().Location + "\" --tray";
-        }
-    }
     void DesktopOptions(StackPanel group)
     {
         string prefs = "";
@@ -73,40 +62,9 @@ partial class PanelApp
         };
         manualStartProfile.Click += changeMode;
         autoStartProfile.Click += changeMode;
-        var startup = Option("Запускать в трее при входе в Windows", false);
-        group.Children.Add(startup);
         group.Children.Add(shortcut);
         group.Children.Add(alerts);
         group.Children.Add(autoChoice);
-        try
-        {
-            string value = Registry.GetValue(@"HKEY_CURRENT_USER\" + RunPath, StartupValue, null) as string;
-            startup.IsChecked = value == StartupCommand;
-            if (value != null && value != StartupCommand)
-            {
-                startup.IsEnabled = false;
-                startup.ToolTip = "Автозапуск занят другой копией панели.";
-            }
-        }
-        catch { startup.IsEnabled = false; }
-        startup.Click += delegate
-        {
-            try
-            {
-                using (var key = Registry.CurrentUser.CreateSubKey(RunPath))
-                {
-                    var value = key.GetValue(StartupValue);
-                    if (value != null && !String.Equals(value, StartupCommand))
-                        throw new IOException("Запись автозапуска уже занята.");
-                    if (startup.IsChecked == true)
-                        key.SetValue(StartupValue, StartupCommand);
-                    else
-                        key.DeleteValue(StartupValue, false);
-                }
-                Note("Настройки автозапуска сохранены.");
-            }
-            catch (Exception e) { startup.IsChecked = startup.IsChecked != true; Error(e); }
-        };
         shortcut.Click += delegate
         {
             SetShortcut();

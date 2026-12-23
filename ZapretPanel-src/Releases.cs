@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 
 partial class PanelApp
 {
-    const string Repo = "Alexandr57Orl/ZapretPanel";
+    const string Repo = "KromskoyCode/ZapretPanel";
     const string ReleasePage = "https://github.com/" + Repo + "/releases";
     const string BuildTag = "v" + BuildInfo.Version;
     public class Asset

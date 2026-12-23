@@ -90,8 +90,12 @@ partial class PanelApp
         }
         Switch(false);
     }
-    async void Switch(bool happButton)
+    async void Switch(bool happButton, bool login = false)
     {
+        if (!login)
+            cancelLogin = true;
+        if (login && (owned != null || relay != null || (!happButton && !Admin())))
+            return;
         if (changingEngine || recovering || aiBusy || aiBox != null || switching || comparing || dialog != null || settings != null)
             return;
         if (!happButton && owned == null && AutoStartProfile)
@@ -111,7 +115,10 @@ partial class PanelApp
             return;
         if (happButton && !client.Found)
         {
-            SettingsWindow();
+            if (login)
+                LoginMessage("Укажите путь к Happ в настройках панели.");
+            else
+                SettingsWindow();
             return;
         }
         bool restoreHapp = false, cancelled = false;
@@ -130,11 +137,14 @@ partial class PanelApp
                 if (!happButton && owned != null)
                 {
                     await StopForSwitch();
+                    RememberConnection("");
                     Notify("Zapret остановлен.");
                     return;
                 }
                 current = await Inspect();
                 var vpn = current.Vpn;
+                if (login && !LoginAvailable(current))
+                    return;
                 if (owned == null && current.External)
                     throw new Exception("Внешний winws управляется вне панели.");
                 if (vpn == VPN.Pending)
@@ -148,6 +158,7 @@ partial class PanelApp
                         await StopForSwitch();
                     await Bounded(Task.Run(() => { RequireFree(); return true; }), 5000);
                     await Happ(true);
+                    RememberConnection("Happ");
                     Notify("Туннель Happ активен.", Feedback.Success);
                     return;
                 }
@@ -169,6 +180,7 @@ partial class PanelApp
                     await Happ(false);
                     if (happButton)
                     {
+                        RememberConnection("");
                         Notify("Happ отключён.");
                         return;
                     }
@@ -227,7 +239,9 @@ partial class PanelApp
                 catch (Exception ex) { cancelled = false; message += " " + ex.Message; Log("recovery " + ex.GetType().Name); }
                 transition = null;
                 Note(message);
-                if (!cancelled)
+                if (login)
+                    LoginMessage(message);
+                else if (!cancelled)
                     Notice(w, message, "Переключение подключения");
             }
         }

@@ -1,10 +1,10 @@
 ﻿using System.Reflection;
 
 [assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.10")]
+[assembly: AssemblyFileVersion("2.1.0.11")]
 [assembly: AssemblyInformationalVersion(BuildInfo.Version)]
 
 static class BuildInfo
 {
-    public const string Version = "2.1.0-beta.6";
+    public const string Version = "2.1.0-beta.7";
 }

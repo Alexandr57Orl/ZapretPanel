@@ -63,6 +63,13 @@ partial class PanelApp
         var list = Ui<StackPanel>("settingsList");
         list.Children.Insert(1, ThemeCard());
         ConfigureGeneralSettings();
+        if (Assembly.GetExecutingAssembly().GetName().Name == "CheckPanel")
+        {
+            object testEntry = null;
+            list.Children.Add(StartupCard(() => testEntry, (previous, next) => testEntry = next));
+        }
+        else
+            list.Children.Add(StartupCard(LoginEntry, WriteLogin));
         EnginePanel(list);
         list.Children.Add(BackupCard());
         ReleaseControls(list);
@@ -197,7 +204,7 @@ partial class PanelApp
     {
         var about = new StackPanel();
         about.Children.Add(CardTitle("Что нового   ·   " + BuildTag));
-        about.Children.Add(UiText("После клика мышью рамка на кнопках больше не остаётся. При переходе клавишей Tab она показывает, какая кнопка в фокусе. Исправление работает и в окне Telegram."));
+        about.Children.Add(UiText("В разделе «Автозапуск» выберите, что делать при входе в Windows. Можно оставить панель в трее, запустить Zapret или восстановить последнее подключение."));
         var access = StatusLine(Admin() ? "Панель запущена с правами администратора." : "Обычный режим. Для управления драйвером и правилами DNS понадобится подтверждение Windows.");
         access.Foreground = Color("#C5AEFF");
         about.Children.Add(access);

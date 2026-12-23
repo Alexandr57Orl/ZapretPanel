@@ -64,7 +64,7 @@ partial class PanelApp
     {
         var viewer = Ui<ScrollViewer>("settingsScroll");
         var tabs = Ui<WrapPanel>("settingsTabs");
-        var names = new[] { "Оформление", "Панель", "Ядро", "Копия", "Обновления", "Сервисы", "О программе" };
+        var names = new[] { "Оформление", "Панель", "Автозапуск", "Ядро", "Копия", "Обновления", "Сервисы", "О программе" };
         var clock = new Stopwatch();
         double from = 0, to = 0;
         scrollStep.Tick += delegate
