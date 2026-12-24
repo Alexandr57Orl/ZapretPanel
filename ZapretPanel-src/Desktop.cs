@@ -36,6 +36,7 @@ partial class PanelApp
         var selectedMode = prefs.Contains("autotest") ? autoStartProfile : manualStartProfile;
         selectedMode.IsChecked = true;
         SetupAutoDetails();
+        SetupSmartLink(prefs);
         autoChoice.IsEnabled = !AutoStartProfile;
         RoutedEventHandler changeMode = (sender, e) =>
         {
@@ -84,7 +85,7 @@ partial class PanelApp
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(config));
-            File.WriteAllText(AiPath("desktop.ini"), (shortcut.IsChecked == true ? "hotkey " : "") + (alerts.IsChecked == true ? "alerts " : "") + (autoChoice.IsChecked == true ? "suggest " : "") + (AutoStartProfile ? "autotest" : ""));
+            File.WriteAllText(AiPath("desktop.ini"), (shortcut.IsChecked == true ? "hotkey " : "") + (alerts.IsChecked == true ? "alerts " : "") + (autoChoice.IsChecked == true ? "suggest " : "") + SmartPreference(smartMode) + (AutoStartProfile ? "autotest" : ""));
             return true;
         }
         catch (Exception e) { Error(e); return false; }

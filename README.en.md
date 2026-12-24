@@ -2,7 +2,7 @@
 
 [Русский](README.md) | **English**
 
-[![Release v2.1.0-beta.7](https://img.shields.io/badge/release-v2.1.0--beta.7-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.7)
+[![Release v2.1.0-beta.8](https://img.shields.io/badge/release-v2.1.0--beta.8-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.8)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@
 
 Choose a Zapret profile, check whether Discord and YouTube are reachable, and switch between Zapret and Happ from one window.
 
-**[Download ZapretPanel 2.1 Beta 7 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.7/ZapretPanel-v2.1.0-beta.7-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.7/SHA256SUMS.txt)
+**[Download ZapretPanel 2.1 Beta 8 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/ZapretPanel-v2.1.0-beta.8-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/SHA256SUMS.txt)
 
 Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
 
@@ -43,15 +43,13 @@ Auto selection is available when Happ is off. Checks are sent directly, without 
 
 ## What's new
 
-**Beta 7 adds sign-in options.** Open **Настройки → Автозапуск** (Settings → Startup) to choose what happens when you sign in to Windows.
+**Beta 8 · Smart Link** can suggest a different profile or switch automatically if Discord or YouTube stops responding. A single failed check will not interrupt your session.
 
-- Keep the panel in the system tray, start Zapret or restore the last connection made through the panel (Zapret or Happ).
-- Connect immediately or wait 5, 10 or 30 seconds for the network to become available.
-- Confirm the Windows administrator prompt to start Zapret. Startup is off by default.
+Choose **Автоподбор** (automatic selection), start **Zapret**, then open **Умная связь** (Smart Link). This feature is off by default. Switching temporarily interrupts Zapret. [How recovery works (Russian)](docs/guide.md#умная-связь).
 
-![Startup settings with a 10-second connection delay](docs/screenshots/startup.png)
+<img src="docs/screenshots/smart-link.png" width="378" alt="Smart Link recovery modes">
 
-**Upgrading from an earlier version?** Download the full Beta 7 ZIP manually. Older builds check the previous GitHub address. If startup is enabled, turn it off in the old copy before moving to a new folder, then enable it in the new copy.
+Beta 7 users can update through the beta channel. For older versions, download the full ZIP manually.
 
 ## Screenshots
 

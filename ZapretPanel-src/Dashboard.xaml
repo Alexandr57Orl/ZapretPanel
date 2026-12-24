@@ -18,6 +18,7 @@
     <StackPanel>
       <DockPanel>
         <Button DockPanel.Dock="Right" Name="probe" Content="Проверить" Padding="14,8" />
+        <Button DockPanel.Dock="Right" Name="smartLink" Content="Умная связь  ▾" Margin="6,0,10,0" Padding="12,7" Foreground="#C5AEFF" AutomationProperties.Name="Умная связь — восстановление подключения" />
         <TextBlock Text="Доступность сервисов" Style="{StaticResource title}" />
       </DockPanel>
       <UniformGrid Columns="2" Margin="0,7,0,4">

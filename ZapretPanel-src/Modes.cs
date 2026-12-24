@@ -323,6 +323,7 @@ partial class PanelApp
         Btn("rename").IsEnabled = !switching;
         Btn("settings").IsEnabled = !locked;
         Btn("probe").IsEnabled = !locked && !checkingServices;
+        PaintSmartLink(locked);
         Btn("compare").IsEnabled = !locked && !readingReports;
         undo.IsEnabled = hide.IsEnabled = !switching;
     }
@@ -364,6 +365,14 @@ partial class PanelApp
             if (toggle.Enabled || happMenu.Enabled)
                 throw new Exception("External lock");
             current = new Snapshot();
+            foreach (var choice in new[] { SmartMode.Ask, SmartMode.Auto, SmartMode.Off })
+            {
+                var options = (StackPanel)SmartCard().Child;
+                var item = (Button)options.Children[2 + (int)choice];
+                item.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if (smartMode != choice || ReadSmartMode(File.ReadAllText(AiPath("desktop.ini"))) != choice || CanWatch())
+                    throw new Exception("Smart link choice, persistence or idle guard");
+            }
             checkingServices = true;
             Modes();
             if (!power.IsEnabled || !Btn("happ").IsEnabled || Btn("probe").IsEnabled)
@@ -371,7 +380,7 @@ partial class PanelApp
             checkingServices = false;
             switching = true;
             Modes();
-            if (profiles.IsEnabled || hide.IsEnabled)
+            if (profiles.IsEnabled || hide.IsEnabled || Btn("smartLink").IsEnabled)
                 throw new Exception("Switch lock");
             switching = false;
             current = null;

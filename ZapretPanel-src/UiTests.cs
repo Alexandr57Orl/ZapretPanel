@@ -252,6 +252,8 @@ partial class PanelApp
     }
     void TestUpdates()
     {
+        TestSmartLink();
+        PreviewSmartLink();
         TestReleases();
         TestThemes();
         string archive = Environment.GetEnvironmentVariable("ZP_TEST_ZIP");
@@ -286,5 +288,31 @@ partial class PanelApp
                 throw new Exception("Replace failed");
             Console.WriteLine("Archive, version, components, hash rejection and backup OK");
         }
+    }
+    void PreviewSmartLink()
+    {
+        string folder = Environment.GetEnvironmentVariable("ZP_UI_PREVIEW");
+        if (String.IsNullOrEmpty(folder))
+            return;
+        var old = smartMode;
+        try
+        {
+            smartMode = SmartMode.Auto;
+            var card = SmartCard();
+            card.Resources = w.Resources;
+            System.Windows.Documents.TextElement.SetFontFamily(card, w.FontFamily);
+            System.Windows.Documents.TextElement.SetFontSize(card, 14);
+            card.Measure(new Size(400, double.PositiveInfinity));
+            card.Arrange(new Rect(card.DesiredSize));
+            card.UpdateLayout();
+            var image = new RenderTargetBitmap((int)Math.Ceiling(card.ActualWidth * 2),
+                (int)Math.Ceiling(card.ActualHeight * 2), 192, 192, PixelFormats.Pbgra32);
+            image.Render(card);
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(image));
+            using (var file = File.Create(Path.Combine(folder, light ? "smart-light.png" : "smart-dark.png")))
+                png.Save(file);
+        }
+        finally { smartMode = old; }
     }
 }

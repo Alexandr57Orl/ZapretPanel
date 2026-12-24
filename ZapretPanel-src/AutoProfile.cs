@@ -39,7 +39,7 @@ partial class PanelApp
         }
     }
     List<AutoPick> launchPlan;
-    List<AutoPick> AutoCandidates(string network)
+    List<AutoPick> AutoCandidates(string network, string exclude = null)
     {
         var rows = RecentReports().Take(100).SelectMany(r => r.Rows)
          .Where(s => network.StartsWith("Сеть ") && s.Network == network).ToList();
@@ -50,7 +50,7 @@ partial class PanelApp
         return ranked.Take(1).Concat(new[] { new AutoPick(saved, "Ручной выбор") }).Concat(ranked.Skip(1))
          .Concat(names.Where(favorites.Contains).Select(n => new AutoPick(n, "Избранное")))
          .Concat(names.Select(n => new AutoPick(n, "По порядку в списке")))
-         .Where(p => names.Contains(p.Name) && seen.Add(p.Name)).Take(5).ToList();
+         .Where(p => p.Name != exclude && names.Contains(p.Name) && seen.Add(p.Name)).Take(5).ToList();
     }
 
     Border AutoDetailsCard()
@@ -184,7 +184,7 @@ partial class PanelApp
         return null;
     }
 
-    async Task StartAutomatic()
+    async Task StartAutomatic(string previous = null, string expectedNetwork = null)
     {
         using (var search = new CancellationTokenSource())
         {
@@ -192,12 +192,35 @@ partial class PanelApp
             var token = search.Token;
             try
             {
-                launchPlan = null;
-                autoResult = null;
                 autoProgress = "Проверяем сеть…";
                 Modes();
-                var network = NetworkLabel(await Inspect());
-                launchPlan = AutoCandidates(network);
+                if (previous != null)
+                {
+                    await VerifyLaunch(EnginePrefix);
+                    token.ThrowIfCancellationRequested();
+                    Arguments(previous);
+                    var confirmation = await CheckSmartServices();
+                    token.ThrowIfCancellationRequested();
+                    if (!linkWatch.StillMissing(confirmation) || await SmartProbe("www.microsoft.com") != Reach.Reply)
+                    {
+                        SmartMessage("Сбой не подтвердился. Оставили текущий профиль.", Feedback.Info);
+                        return;
+                    }
+                }
+                var stateBefore = await Inspect();
+                var network = NetworkLabel(stateBefore);
+                var picks = AutoCandidates(network, previous);
+                if (previous != null)
+                {
+                    if (!SmartNetwork(stateBefore, expectedNetwork) || owned == null || owned.HasExited)
+                        throw new InvalidOperationException("Подключение изменилось.");
+                    if (picks.Count == 0)
+                        throw new InvalidOperationException("Нет других профилей.");
+                    token.ThrowIfCancellationRequested();
+                    await StopOwnedAsync();
+                }
+                launchPlan = picks;
+                autoResult = null;
                 var plan = launchPlan.Select(p => p.Name).ToList();
                 var results = new List<Score>();
                 autoResult = await FindWorkingProfile(plan, results, async name =>
@@ -210,10 +233,17 @@ partial class PanelApp
                     autoProgress = "Проверяем " + (results.Count + 1) + " из " + plan.Count;
                     Modes();
                     var row = await MeasureProfile(name, token);
+                    if (previous != null && BothServices(row))
+                    {
+                        var confirmation = await CheckSmartServices();
+                        token.ThrowIfCancellationRequested();
+                        if (!confirmation.All(r => r == Reach.Reply))
+                            row.Failed = true;
+                    }
                     var state = await Inspect();
                     if (state.Vpn != VPN.Off)
                         throw new Exception("Обнаружен Happ. Автоподбор остановлен.");
-                    if (NetworkLabel(state) != network)
+                    if (NetworkLabel(state) != network || (previous != null && !state.Route))
                         throw new Exception("Сеть изменилась. Запустите подбор ещё раз.");
                     if (owned == null || owned.HasExited)
                         row.Failed = true;
@@ -233,7 +263,10 @@ partial class PanelApp
                 if (autoResult == null)
                     throw new Exception("Не удалось подобрать профиль для Discord и YouTube одновременно. Попробуйте полный тест или ручной запуск." + warning);
                 RecordLaunch(autoResult.Name);
-                Notify("Автоподбор  ·  " + Short(autoResult.Name) + "  ·  " + autoResult.Ok + "/8" + warning);
+                if (previous == null)
+                    Notify("Автоподбор  ·  " + Short(autoResult.Name) + "  ·  " + autoResult.Ok + "/8" + warning);
+                else
+                    SmartMessage("Оба сервиса ответили. " + Short(previous) + " → " + Short(autoResult.Name) + warning, Feedback.Success);
             }
             finally { autoSearch = null; autoProgress = autoCandidate = null; }
         }
@@ -252,6 +285,12 @@ partial class PanelApp
          active ? Short(running) : "До пяти профилей";
         info.Text = active ? "Discord  " + autoResult.Ds + "   ·   YouTube  " + autoResult.Yt + "   ·   " + autoResult.Latency :
          "Discord и YouTube  ·  без системного прокси";
+        if (!searching && owned != null && smartMode != SmartMode.Off && !comparing)
+        {
+            title.Text = "Умная связь";
+            name.Text = Short(running);
+            info.Text = SmartHint();
+        }
         name.ToolTip = autoStartProfile.ToolTip;
         info.ToolTip = info.Text;
         action.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
@@ -265,6 +304,9 @@ partial class PanelApp
         var manual = saved;
         var picks = AutoCandidates("Сеть TEST");
         var plan = picks.Select(p => p.Name).ToList();
+        var alternatives = AutoCandidates("Сеть TEST", plan[0]);
+        if (alternatives.Count != 5 || alternatives.Any(p => p.Name == plan[0]))
+            throw new Exception("Recovery repeated current profile");
         if (plan.Count != 5 || plan[0] != names[1] || plan[1] != manual || plan.Distinct().Count() != 5 ||
            AutoCandidates("Сеть OTHER")[0].Name != manual || AutoCandidates("Без привязки")[0].Name != manual)
             throw new Exception("Auto candidate order");

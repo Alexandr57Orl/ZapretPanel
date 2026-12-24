@@ -2,7 +2,7 @@
 
 [Русский](README.md) | [English](README.en.md)
 
-[![Release v2.1.0-beta.7](https://img.shields.io/badge/release-v2.1.0--beta.7-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.7)
+[![Release v2.1.0-beta.8](https://img.shields.io/badge/release-v2.1.0--beta.8-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.8)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@
 
 Выберите профиль Zapret, проверьте доступность Discord и YouTube и переключайтесь между Zapret и Happ в одном окне.
 
-**[Скачать ZapretPanel 2.1 Beta 7 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.7/ZapretPanel-v2.1.0-beta.7-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.7/SHA256SUMS.txt)
+**[Скачать ZapretPanel 2.1 Beta 8 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/ZapretPanel-v2.1.0-beta.8-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/SHA256SUMS.txt)
 
 Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без цифровой подписи
 
@@ -43,15 +43,13 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 
 ## Что нового
 
-**В Beta 7 появился раздел «Настройки → Автозапуск».** Выберите, что произойдёт при входе в Windows.
+**Beta 8 · Умная связь**. Если Discord или YouTube перестанет отвечать, панель предложит сменить профиль или подберёт замену автоматически. Разовый сбой не прервёт сеанс.
 
-- Оставьте панель в трее, запустите Zapret или восстановите последнее подключение Zapret или Happ из панели.
-- Подключайтесь сразу или дайте сети 5, 10 или 30 секунд на запуск.
-- Для запуска Zapret подтвердите запрос Windows на права администратора. По умолчанию автозапуск выключен.
+На главной выберите **Автоподбор**, запустите **Zapret** и откройте **Умная связь**. Функция выключена по умолчанию. [Как работают проверки и возврат профиля](docs/guide.md#умная-связь).
 
-![Настройки автозапуска с задержкой подключения 10 секунд](docs/screenshots/startup.png)
+<img src="docs/screenshots/smart-link.png" width="378" alt="Умная связь — выбор режима восстановления">
 
-**Как перейти на Beta 7.** Скачайте полный ZIP вручную. Старые версии проверяют обновления по прежнему адресу GitHub. Если автозапуск включён, отключите его в старой копии перед переносом и включите в новой. [Подробнее об автозапуске](docs/guide.md#автозапуск).
+С Beta 7 можно обновиться через канал бета-версий. Для более ранних версий скачайте полный ZIP вручную.
 
 ## Скриншоты
 

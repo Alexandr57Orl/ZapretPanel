@@ -520,6 +520,7 @@ partial class PanelApp
         }
         Modes();
         TrackAi();
+        WatchSmartLink();
     }
     void Schedule()
     {
