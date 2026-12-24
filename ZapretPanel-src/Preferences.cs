@@ -58,11 +58,20 @@ partial class PanelApp
         w.Width = Math.Min(compact ? 956 : 1120, work.Width);
         w.Height = Math.Min(compact ? 640 : 746, work.Height);
     }
+    bool settingsReady;
+    Border updatesCard;
+    void PrepareSettings()
+    {
+        ConfigureGeneralSettings();
+        ReadServiceSettings();
+        updatesCard = ReleaseControls();
+    }
     void SettingsPage()
     {
+        if (settingsReady)
+            return;
         var list = Ui<StackPanel>("settingsList");
         list.Children.Insert(1, ThemeCard());
-        ConfigureGeneralSettings();
         if (Assembly.GetExecutingAssembly().GetName().Name == "CheckPanel")
         {
             object testEntry = null;
@@ -72,10 +81,11 @@ partial class PanelApp
             list.Children.Add(StartupCard(LoginEntry, WriteLogin));
         EnginePanel(list);
         list.Children.Add(BackupCard());
-        ReleaseControls(list);
+        list.Children.Add(updatesCard);
         ServiceSettings(list);
         list.Children.Add(AboutCard());
         SettingsNavigation(list);
+        settingsReady = true;
     }
 
     void ConfigureGeneralSettings()

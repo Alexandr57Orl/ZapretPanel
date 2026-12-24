@@ -170,7 +170,7 @@ partial class PanelApp
                 e.Handled = true;
             }
         };
-        SettingsPage();
+        PrepareSettings();
         Navigate("home");
         AiStatus(aiInfo);
     }
@@ -182,6 +182,8 @@ partial class PanelApp
             return;
         if (id == page && id == "ai" && leaveAi != null)
             return;
+        if (id == "preferences")
+            SettingsPage();
         if (leaveAi != null)
         {
             if (aiBusy)
@@ -241,10 +243,16 @@ partial class PanelApp
     {
         try
         {
-            var routes = up.Where(n => !IsHapp(n)).SelectMany(n => n.GetIPProperties().GatewayAddresses.Select(g => n.Id + "|" + g.Address)).OrderBy(v => v).ToArray();
-            if (routes.Length == 0)
+            return NetworkId(up.Where(n => !IsHapp(n)).SelectMany(n => n.GetIPProperties().GatewayAddresses.Select(g => n.Id + "|" + g.Address)).ToList());
+        }
+        catch { return ""; }
+    }
+    static string NetworkId(List<string> identifiers)
+    {
+        try
+        {
+            if (identifiers.Count == 0)
                 return "";
-            var identifiers = new List<string>(routes);
             try
             {
                 dynamic manager = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")));

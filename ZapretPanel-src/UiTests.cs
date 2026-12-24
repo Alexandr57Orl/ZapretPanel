@@ -112,6 +112,31 @@ partial class PanelApp
         Console.WriteLine("Navigation caption, accent and dismissible notifications OK");
     }
 
+    static bool SameConnection(Snapshot first, Snapshot second)
+    {
+        return first.Vpn == second.Vpn && first.External == second.External && first.Route == second.Route &&
+            first.Network == second.Network && first.Key == second.Key;
+    }
+
+    async Task TestTrayPoll()
+    {
+        var before = await Inspect();
+        Snapshot fast = await Task.Run(() =>
+        {
+            Snapshot state;
+            return TryTraySnapshot(out state) ? state : null;
+        });
+        var after = await Inspect();
+        if (fast == null)
+        {
+            Console.WriteLine("Tray poll using Framework fallback");
+            return;
+        }
+        if (SameConnection(before, after) && !SameConnection(fast, after))
+            throw new Exception("Tray network or process detection differs from foreground");
+        Console.WriteLine("Tray and foreground network detection OK");
+    }
+
     async Task TestSettingsLayout()
     {
         TestThemes();
@@ -250,8 +275,34 @@ partial class PanelApp
             throw new Exception("Theme reset");
         Console.WriteLine("Live theme OK");
     }
+    async Task TestTrayStartup()
+    {
+        try
+        {
+            for (int i = 0; i < 50 && (current == null || readingReports); i++)
+                await Task.Delay(100);
+            if (current == null || readingReports || w.IsVisible || settingsReady || shellHandle == IntPtr.Zero)
+                throw new Exception("Hidden startup failed");
+            using (var process = System.Diagnostics.Process.GetCurrentProcess())
+                Console.WriteLine("Hidden startup: {0:F1} MiB working set", process.WorkingSet64 / 1048576d);
+            Show();
+            await Task.Delay(450);
+            if (!w.IsVisible || !w.IsLoaded || settingsReady)
+                throw new Exception("First open failed");
+            Navigate("preferences");
+            Navigate("home");
+            Navigate("preferences");
+            if (!settingsReady || Ui<StackPanel>("settingsList").Children.Count != 9)
+                throw new Exception("Deferred settings");
+            Console.WriteLine("Tray startup, first open and settings reuse OK");
+        }
+        catch (Exception e) { Console.WriteLine(e); Environment.ExitCode = 1; }
+        quitting = true;
+        w.Close();
+    }
     void TestUpdates()
     {
+        SettingsPage();
         TestSmartLink();
         PreviewSmartLink();
         TestReleases();

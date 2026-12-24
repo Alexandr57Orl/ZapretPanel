@@ -133,10 +133,9 @@ partial class PanelApp
             return p.WaitForExit(9000) && p.ExitCode == 0 ? "SHA‑256 совпадает. Windows подтверждает подпись. Перед запуском сверьте издателя." : "SHA‑256 совпадает. Windows не подтвердила цифровую подпись EXE.";
         }
     }
-    void ReleaseControls(StackPanel panel)
+    Border ReleaseControls()
     {
         var group = new StackPanel();
-        panel.Children.Add(PanelCard(group));
         group.Children.Add(CardTitle("Обновления   ·   " + BuildTag));
         string preferences = AiPath("updates.ini");
         var auto = Option("Автоматически устанавливать обновления панели", false);
@@ -243,7 +242,7 @@ partial class PanelApp
                 return;
             }
             schedule.Start();
-            w.Loaded += async delegate { await Task.Delay(5000); await refresh(true); };
+            startBackground += async delegate { await Task.Delay(5000); if (!closed) await refresh(true); };
         };
         RoutedEventHandler saveChannel = async (sender, args) =>
         {
@@ -298,5 +297,6 @@ partial class PanelApp
             catch (Exception e) { result.Text = e.Message; }
             finally { auto.IsEnabled = check.IsEnabled = beta.IsEnabled = verify.IsEnabled = true; }
         };
+        return PanelCard(group);
     }
 }

@@ -2,7 +2,7 @@
 
 [Русский](README.md) | **English**
 
-[![Release v2.1.0-beta.8](https://img.shields.io/badge/release-v2.1.0--beta.8-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.8)
+[![Release v2.1.0-beta.9](https://img.shields.io/badge/release-v2.1.0--beta.9-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.9)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@
 
 Choose a Zapret profile, check whether Discord and YouTube are reachable, and switch between Zapret and Happ from one window.
 
-**[Download ZapretPanel 2.1 Beta 8 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/ZapretPanel-v2.1.0-beta.8-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/SHA256SUMS.txt)
+**[Download ZapretPanel 2.1 Beta 9 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/ZapretPanel-v2.1.0-beta.9-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/SHA256SUMS.txt)
 
 Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
 
@@ -43,13 +43,15 @@ Auto selection is available when Happ is off. Checks are sent directly, without 
 
 ## What's new
 
-**Beta 8 · Smart Link** can suggest a different profile or switch automatically if Discord or YouTube stops responding. A single failed check will not interrupt your session.
+**Beta 9 · Lighter startup.** At Windows sign-in the panel starts in the tray without rendering the main window. Background polling uses fewer resources and settings cards load on first use.
+
+**Smart Link** can suggest a different profile or switch automatically if Discord or YouTube stops responding. A single failed check will not interrupt your session.
 
 Choose **Автоподбор** (automatic selection), start **Zapret**, then open **Умная связь** (Smart Link). This feature is off by default. Switching temporarily interrupts Zapret. [How recovery works (Russian)](docs/guide.md#умная-связь).
 
 <img src="docs/screenshots/smart-link.png" width="378" alt="Smart Link recovery modes">
 
-Beta 7 users can update through the beta channel. For older versions, download the full ZIP manually.
+Beta 7 and Beta 8 users can update through the beta channel. For older versions, download the full ZIP manually.
 
 ## Screenshots
 

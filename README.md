@@ -2,7 +2,7 @@
 
 [Русский](README.md) | [English](README.en.md)
 
-[![Release v2.1.0-beta.8](https://img.shields.io/badge/release-v2.1.0--beta.8-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.8)
+[![Release v2.1.0-beta.9](https://img.shields.io/badge/release-v2.1.0--beta.9-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.9)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@
 
 Выберите профиль Zapret, проверьте доступность Discord и YouTube и переключайтесь между Zapret и Happ в одном окне.
 
-**[Скачать ZapretPanel 2.1 Beta 8 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/ZapretPanel-v2.1.0-beta.8-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.8/SHA256SUMS.txt)
+**[Скачать ZapretPanel 2.1 Beta 9 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/ZapretPanel-v2.1.0-beta.9-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/SHA256SUMS.txt)
 
 Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без цифровой подписи
 
@@ -43,7 +43,9 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 
 ## Что нового
 
-**Beta 8 · Умная связь**. Если Discord или YouTube перестанет отвечать, панель предложит сменить профиль или подберёт замену автоматически. Разовый сбой не прервёт сеанс.
+**Beta 9 · Лёгкий запуск.** При входе в Windows панель стартует в трее без отрисовки окна, экономнее проверяет сеть в фоне и загружает настройки при первом открытии раздела.
+
+**Умная связь.** Если Discord или YouTube перестанет отвечать, панель предложит сменить профиль или подберёт замену автоматически. Разовый сбой не прервёт сеанс.
 
 На главной выберите **Автоподбор**, запустите **Zapret** и откройте **Умная связь**. Функция выключена по умолчанию. [Как работают проверки и возврат профиля](docs/guide.md#умная-связь).
 

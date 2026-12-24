@@ -125,7 +125,7 @@ partial class PanelApp
         }
         finally { if (!closed && generation == serviceGeneration) { checkingServices = false; Modes(); } }
     }
-    void ServiceSettings(StackPanel other)
+    void ReadServiceSettings()
     {
         string path = AiPath("services.ini");
         try
@@ -143,6 +143,10 @@ partial class PanelApp
         }
         catch (Exception e) { Log("services " + e.GetType().Name); }
         ServiceLabels(CurrentHosts(), "Нет замера");
+    }
+    void ServiceSettings(StackPanel other)
+    {
+        string path = AiPath("services.ini");
         var box = new StackPanel();
         other.Children.Add(PanelCard(box));
         box.Children.Add(CardTitle("Доступность сервисов"));

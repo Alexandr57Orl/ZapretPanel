@@ -30,6 +30,7 @@ partial class PanelApp
     Process owned;
     string running, saved, previousProfile;
     bool savedHide, loading, quitting;
+    Action startBackground;
     Forms.NotifyIcon tray;
     Forms.ToolStripItem toggle;
     readonly DispatcherTimer timer = new DispatcherTimer();
@@ -100,7 +101,7 @@ partial class PanelApp
         Label("buildLabel").Text = "ZapretPanel   " + BuildTag;
         w.SourceInitialized += delegate
         {
-            var source = (System.Windows.Interop.HwndSource)PresentationSource.FromVisual(w);
+            var source = System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(w).Handle);
             source.AddHook(ThemeMessage);
         };
         Dark(w);
@@ -186,7 +187,11 @@ partial class PanelApp
         Btn("probe").Click += async delegate { await Probe(); };
         ProfileControls();
         Load();
-        w.Loaded += async delegate { Reveal(); Update(); await RefreshReports(); };
+        w.Loaded += delegate
+        {
+            Reveal();
+        };
+        startBackground = async delegate { Update(); await RefreshReports(); };
     }
     void Reveal()
     {
@@ -481,7 +486,8 @@ partial class PanelApp
         int ticket = ++revision;
         try
         {
-            var state = await Inspect();
+            bool background = !w.IsVisible || w.WindowState == WindowState.Minimized;
+            var state = await Inspect(background);
             if (ticket != revision || closed || switching || comparing)
                 return;
             if (current == null || current.Vpn != state.Vpn || current.External != state.External)
@@ -540,7 +546,7 @@ partial class PanelApp
         if (!comparing)
             Update();
     }
-    void Run(bool resumeLogin = false)
+    void Run(bool resumeLogin = false, bool testTray = false)
     {
         var app = Application.Current;
         tray = new Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location), Visible = true };
@@ -697,7 +703,7 @@ partial class PanelApp
         {
             aiDirty = true;
             if (Admin())
-                w.Loaded += async delegate { await ChangeAi(null, null); };
+                startBackground += async delegate { await ChangeAi(null, null); };
             else
                 AiStatus("Откройте AI DNS для восстановления правил.");
         }
@@ -709,23 +715,27 @@ partial class PanelApp
         timer.Start();
         if (Assembly.GetExecutingAssembly().GetName().Name == "ZapretPanel")
             StartUpdates();
-        if (resumeLogin || Environment.GetCommandLineArgs().Skip(1).Any(a => a == "--tray"))
+        if (testTray || resumeLogin || Environment.GetCommandLineArgs().Skip(1).Any(a => a == "--tray"))
         {
-            w.WindowState = WindowState.Minimized;
-            w.ShowInTaskbar = false;
-            RoutedEventHandler onLoaded = null;
-            onLoaded = delegate
+            // Register the hotkey and window hooks without laying out or rendering the window.
+            new System.Windows.Interop.WindowInteropHelper(w).EnsureHandle();
+            w.Dispatcher.BeginInvoke(new Action(async () =>
             {
-                w.Loaded -= onLoaded;
-                w.Dispatcher.BeginInvoke(new Action(async () =>
-                {
-                    w.Hide();
-                    w.ShowInTaskbar = true;
+                if (closed)
+                    return;
+                startBackground();
+                if (testTray)
+                    await TestTrayStartup();
+                else
                     await ConnectAtLogin(resumeLogin);
-                }));
-            };
-            w.Loaded += onLoaded;
+            }));
+            app.Run();
+            return;
         }
+        w.Loaded += delegate
+        {
+            startBackground();
+        };
         app.Run(w);
     }
     [STAThread]
@@ -750,7 +760,8 @@ partial class PanelApp
         }
         bool offline = checkBuild && args.Length == 2 && args[0] == "--offline";
         bool smoke = checkBuild && args.Length == 2 && args[0] == "--smoke";
-        bool test = offline || smoke || args.Length == 2 && args[0] == "--test" && checkBuild;
+        bool testTray = checkBuild && args.Length == 2 && args[0] == "--smoke-tray";
+        bool test = offline || smoke || testTray || args.Length == 2 && args[0] == "--test" && checkBuild;
         try
         {
             using (var mutex = new Mutex(true, @"Local\ZapretPanelDS20" + (test ? "Test" : ""), out created))
@@ -810,6 +821,13 @@ partial class PanelApp
                         if (splash.IsVisible)
                             splash.Close();
                     };
+                if (testTray)
+                {
+                    panel.w.ShowInTaskbar = false;
+                    panel.w.Opacity = 0;
+                    panel.Run(testTray: true);
+                    return Environment.ExitCode;
+                }
                 if (offline)
                 {
                     panel.TestUpdates();
@@ -826,6 +844,7 @@ partial class PanelApp
                             await Task.Delay(750);
                             if (panel.current == null)
                                 throw new Exception("Startup poll failed");
+                            await panel.TestTrayPoll();
                             await panel.TestSwitchEngines();
                             foreach (string id in panel.navigation)
                             {

@@ -20,6 +20,7 @@ partial class PanelApp
     int revision;
     bool closed;
     Task<Snapshot> poll, slowPoll;
+    bool trayPoll;
 
     void Log(string entry)
     {
@@ -55,13 +56,17 @@ partial class PanelApp
         }
         catch { }
     }
-    async Task<Snapshot> Inspect()
+    async Task<Snapshot> Inspect(bool background = false)
     {
         // Periodic refreshes share a slow OS query. Recheck before any mode change.
-        if (poll == null || poll.IsCompleted || switching)
+        if (poll == null || poll.IsCompleted || switching || (trayPoll && !background))
         {
+            trayPoll = background;
             poll = Task.Run(() =>
             {
+                Snapshot brief;
+                if (background && TryTraySnapshot(out brief))
+                    return brief;
                 var up = NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback).ToArray();
                 var vpn = VpnState(up.Any(IsHapp));
                 string names = String.Join("   /   ", up.Select(n => n.Name));
