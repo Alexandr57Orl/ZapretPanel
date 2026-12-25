@@ -118,23 +118,42 @@ partial class PanelApp
             first.Network == second.Network && first.Key == second.Key;
     }
 
+    static partial class ProcessNames
+    {
+        internal static void TestNames()
+        {
+            var entry = new char[entrySize / sizeof(char)];
+            foreach (string name in new[] { "WinWS2.exe", "winws.EXE", "Xray.exe" })
+            {
+                (name + "\0").CopyTo(0, entry, nameStart, name.Length + 1);
+                if (!MatchesName(entry, name.ToUpperInvariant()))
+                    throw new Exception("Process name mismatch");
+                entry[nameStart + name.Length] = '.';
+                if (MatchesName(entry, name.ToUpperInvariant()))
+                    throw new Exception("Process name prefix matched");
+            }
+        }
+    }
+
     async Task TestTrayPoll()
     {
+        ProcessNames.TestNames();
         var before = await Inspect();
-        Snapshot fast = await Task.Run(() =>
-        {
-            Snapshot state;
-            return TryTraySnapshot(out state) ? state : null;
-        });
+        var fast = await Inspect(periodic: true);
+        bool external, tunnel;
+        ReadMeasurementMode(false, out external, out tunnel);
+        // A full check must never consume a pending lightweight status poll.
+        poll = new TaskCompletionSource<Snapshot>().Task;
+        periodicPoll = true;
         var after = await Inspect();
-        if (fast == null)
+        if (SameConnection(before, after))
         {
-            Console.WriteLine("Tray poll using Framework fallback");
-            return;
+            if (!SameConnection(fast, after))
+                throw new Exception("Periodic poll differs from full inspection");
+            if (external != after.External || tunnel != (after.Vpn == VPN.On))
+                throw new Exception("Measurement mode differs from full inspection");
         }
-        if (SameConnection(before, after) && !SameConnection(fast, after))
-            throw new Exception("Tray network or process detection differs from foreground");
-        Console.WriteLine("Tray and foreground network detection OK");
+        Console.WriteLine("Periodic poll, measurement mode and full inspection OK");
     }
 
     async Task TestSettingsLayout()

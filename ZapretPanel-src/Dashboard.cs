@@ -22,9 +22,16 @@ partial class PanelApp
             observedSince = clock.ElapsedMilliseconds;
             ResetQuality();
         }
+        RenderConnectionTime();
+    }
+
+    void RenderConnectionTime()
+    {
+        if (!w.IsVisible || w.WindowState == WindowState.Minimized)
+            return;
         var elapsed = TimeSpan.FromMilliseconds(clock.ElapsedMilliseconds - observedSince);
-        Label("uptimeMode").Text = mode ?? "Время";
-        Label("uptime").Text = mode == null ? "—" : (int)elapsed.TotalHours + elapsed.ToString(@"\:mm\:ss");
+        Label("uptimeMode").Text = observedMode ?? "Время";
+        Label("uptime").Text = observedMode == null ? "—" : (int)elapsed.TotalHours + elapsed.ToString(@"\:mm\:ss");
     }
 
     void ResetQuality()

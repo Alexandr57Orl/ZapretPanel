@@ -486,8 +486,7 @@ partial class PanelApp
         int ticket = ++revision;
         try
         {
-            bool background = !w.IsVisible || w.WindowState == WindowState.Minimized;
-            var state = await Inspect(background);
+            var state = await Inspect(periodic: true);
             if (ticket != revision || closed || switching || comparing)
                 return;
             if (current == null || current.Vpn != state.Vpn || current.External != state.External)
@@ -677,6 +676,8 @@ partial class PanelApp
             Schedule();
             if (!w.IsVisible || w.WindowState == WindowState.Minimized)
                 ResetQuality();
+            else
+                RenderConnectionTime();
             if (networkView != null)
                 networkView.Resume();
         };
@@ -685,6 +686,8 @@ partial class PanelApp
             Schedule();
             if (!w.IsVisible || w.WindowState == WindowState.Minimized)
                 ResetQuality();
+            else
+                RenderConnectionTime();
             if (networkView != null)
                 networkView.Resume();
             if (w.WindowState != WindowState.Minimized && !comparing)

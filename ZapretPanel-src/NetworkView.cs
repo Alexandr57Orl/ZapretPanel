@@ -164,7 +164,7 @@ partial class PanelApp
         NetworkInterface nic;
         IPAddress gateway;
         IPv4InterfaceStatistics before;
-        double lastTime;
+        double lastTime, nextAdapterCheck;
         bool busy, paused, closed;
         int generation;
         public NetworkView(PanelApp owner, bool preview)
@@ -323,6 +323,8 @@ partial class PanelApp
             body.RowDefinitions[2].Height = detailed ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
             overviewTab.Background = Color(detailed ? "#2C2E3A" : "#44375F");
             detailsTab.Background = Color(detailed ? "#44375F" : "#2C2E3A");
+            if (detailed && points.Count != 0)
+                RenderDetails();
         }
         Border Graph(int row, Plot plot, string heading, string a, string b)
         {
@@ -441,7 +443,9 @@ partial class PanelApp
             int version = generation;
             try
             {
-                if (nic == null || before == null || points.Count % 15 == 0)
+                // The history stops growing at 120 points. Schedule by elapsed
+                // time so a full history doesn't force an adapter scan every tick.
+                if (nic == null || before == null || elapsed.Elapsed.TotalSeconds >= nextAdapterCheck)
                 {
                     var adapter = NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up &&
                      (n.NetworkInterfaceType == NetworkInterfaceType.Ethernet || n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) &&
@@ -457,6 +461,7 @@ partial class PanelApp
                         Clear();
                     nic = adapter;
                     gateway = gw;
+                    nextAdapterCheck = elapsed.Elapsed.TotalSeconds + 30;
                 }
                 var now = elapsed.Elapsed.TotalSeconds;
                 var stats = nic.GetIPv4Statistics();
@@ -534,9 +539,14 @@ partial class PanelApp
         }
         void Render(string adapter, string mode)
         {
-            var p = points.Last();
             RenderOverview();
             status.Text = adapter + "   /   " + mode + "    ·    каждые 2 с";
+            if (delayGraph.Visibility == Visibility.Visible)
+                RenderDetails();
+        }
+        void RenderDetails()
+        {
+            var p = points.Last();
             activity.Text = "Активность сети   ·   " + points[0].At.ToString("HH:mm:ss") + " — " + p.At.ToString("HH:mm:ss");
             fields[0].Text = DelayText(p.Internet);
             fields[1].Text = DelayText(p.Local);
@@ -569,7 +579,7 @@ partial class PanelApp
             SavePreview("monitor.png");
             TestSpeedPage();
             detailsTab.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            if (speedPage.Visibility != Visibility.Collapsed || trafficGraph.Visibility != Visibility.Visible || overview.Visibility != Visibility.Collapsed || delayGraph.Visibility != Visibility.Visible || points.Count != 120)
+            if (speedPage.Visibility != Visibility.Collapsed || trafficGraph.Visibility != Visibility.Visible || overview.Visibility != Visibility.Collapsed || delayGraph.Visibility != Visibility.Visible || points.Count != 120 || fields[0].Text != DelayText(points.Last().Internet))
                 throw new Exception("Details lost history");
             SavePreview("monitor-details.png");
             overviewTab.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

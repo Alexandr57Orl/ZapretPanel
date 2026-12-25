@@ -9,7 +9,7 @@ partial class PanelApp
 {
     // A Framework GetProcessesByName call builds a managed snapshot of all processes
     // and threads. Read names once per poll instead. Never cache across polls.
-    static class ProcessNames
+    static partial class ProcessNames
     {
         const uint SnapProcess = 2;
         const int NoMoreFiles = 18;
@@ -28,10 +28,24 @@ partial class PanelApp
 
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern SafeFileHandle CreateToolhelp32Snapshot(uint flags, uint processId);
+        // Use the native layout for offsets, but reuse one UTF-16 buffer for the
+        // whole walk so the marshaler doesn't allocate a string for every process.
+        static readonly int entrySize = Marshal.SizeOf(typeof(Entry));
+        static readonly int nameStart = Marshal.OffsetOf(typeof(Entry), "Name").ToInt32() / sizeof(char);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        static extern bool Process32First(SafeFileHandle snapshot, ref Entry entry);
+        static extern bool Process32First(SafeFileHandle snapshot, [In, Out] char[] entry);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        static extern bool Process32Next(SafeFileHandle snapshot, ref Entry entry);
+        static extern bool Process32Next(SafeFileHandle snapshot, [In, Out] char[] entry);
+
+        static bool MatchesName(char[] entry, string upper)
+        {
+            if (entry[nameStart + upper.Length] != '\0')
+                return false;
+            for (int i = 0; i < upper.Length; i++)
+                if (Char.ToUpperInvariant(entry[nameStart + i]) != upper[i])
+                    return false;
+            return true;
+        }
 
         internal static bool Scan(out bool engine, out bool xray)
         {
@@ -40,26 +54,29 @@ partial class PanelApp
             {
                 if (snapshot.IsInvalid)
                     return false;
-                var entry = new Entry { Size = (uint)Marshal.SizeOf(typeof(Entry)) };
-                if (!Process32First(snapshot, ref entry))
+                var entry = new char[entrySize / sizeof(char)];
+                // dwSize is a little-endian DWORD. The high word is already zero.
+                entry[0] = checked((char)entrySize);
+                if (!Process32First(snapshot, entry))
                     return false;
                 do
                 {
-                    if (String.Equals(entry.Name, "winws.exe", StringComparison.OrdinalIgnoreCase) ||
-                        String.Equals(entry.Name, "winws2.exe", StringComparison.OrdinalIgnoreCase))
+                    if (!engine && (MatchesName(entry, "WINWS.EXE") || MatchesName(entry, "WINWS2.EXE")))
                         engine = true;
-                    if (String.Equals(entry.Name, "xray.exe", StringComparison.OrdinalIgnoreCase))
+                    if (!xray && MatchesName(entry, "XRAY.EXE"))
                         xray = true;
-                } while (Process32Next(snapshot, ref entry));
+                    if (engine && xray)
+                        return true;
+                } while (Process32Next(snapshot, entry));
                 return Marshal.GetLastWin32Error() == NoMoreFiles;
             }
         }
     }
 
     // Prefix of IP_ADAPTER_ADDRESSES_LH through FirstGatewayAddress (Windows x64).
-    // Only read the fields needed for a hidden window. Keep full Framework checks
-    // for foreground work and mode changes, and fall back on any incomplete result.
-    static class TrayAdapters
+    // Periodic status and measurements only. Mode changes still use the full
+    // Framework check. An incomplete native result always triggers a fallback.
+    static class PollAdapters
     {
         [StructLayout(LayoutKind.Sequential, Size = 64)]
         struct ZoneIndices
@@ -99,25 +116,37 @@ partial class PanelApp
             var buffer = Marshal.AllocHGlobal((int)size);
             try
             {
-                if (GetAdaptersAddresses(0, includeGateways | skipUnicastAnycastMulticastDns, IntPtr.Zero, buffer, ref size) != 0)
+                uint flags = skipUnicastAnycastMulticastDns;
+                if (state != null)
+                    flags |= includeGateways;
+                if (GetAdaptersAddresses(0, flags, IntPtr.Zero, buffer, ref size) != 0)
                     return false;
-                var names = new List<string>();
-                var routes = new List<string>();
+                // A mode label needs only the tunnel flag, not the network ID.
+                var names = state == null ? null : new List<string>();
+                var routes = state == null ? null : new List<string>();
                 for (var ptr = buffer; ptr != IntPtr.Zero;)
                 {
                     if (Marshal.ReadInt32(ptr) < Marshal.SizeOf(typeof(Adapter)))
                         return false;
                     var nic = Marshal.PtrToStructure<Adapter>(ptr);
                     ptr = nic.Next;
-                    if (nic.Status != OperationalStatus.Up || nic.Type == NetworkInterfaceType.Loopback)
+                    if (nic.Status != OperationalStatus.Up || (state != null && nic.Type == NetworkInterfaceType.Loopback))
                         continue;
                     string id = Marshal.PtrToStringAnsi(nic.Id);
                     string name = Marshal.PtrToStringUni(nic.Name);
                     if (String.IsNullOrEmpty(id) || String.IsNullOrEmpty(name) || nic.Description == IntPtr.Zero)
                         return false;
+                    bool matched = Matches(name, Marshal.PtrToStringUni(nic.Description), id, adapterId);
+                    if (state == null)
+                    {
+                        if (!matched)
+                            continue;
+                        tunnel = true;
+                        return true;
+                    }
                     names.Add(name);
                     state.Route |= nic.Gateway != IntPtr.Zero;
-                    if (Matches(name, Marshal.PtrToStringUni(nic.Description), id, adapterId))
+                    if (matched)
                     {
                         tunnel = true;
                         continue;
@@ -142,6 +171,8 @@ partial class PanelApp
                         routes.Add(id + "|" + ((IPEndPoint)endpoint.Create(address)).Address);
                     }
                 }
+                if (state == null)
+                    return true;
                 state.Network = names.Count == 0 ? "Сеть недоступна" : String.Join("   /   ", names);
                 state.Key = NetworkId(routes);
                 return true;
@@ -150,13 +181,28 @@ partial class PanelApp
         }
     }
 
-    static bool TryTraySnapshot(out Snapshot state)
+    static void ReadMeasurementMode(bool ownedRunning, out bool external, out bool tunnel)
+    {
+        external = false;
+        bool xray;
+        try
+        {
+            if (PollAdapters.Read(null, out tunnel) && (ownedRunning || ProcessNames.Scan(out external, out xray)))
+                return;
+        }
+        catch (ExternalException) { }
+        catch (ArgumentException) { }
+        external = !ownedRunning && External();
+        tunnel = Tunnel();
+    }
+
+    static bool TryPollSnapshot(out Snapshot state)
     {
         state = new Snapshot();
         bool tunnel, xray;
         try
         {
-            if (!TrayAdapters.Read(state, out tunnel) || !ProcessNames.Scan(out state.External, out xray))
+            if (!PollAdapters.Read(state, out tunnel) || !ProcessNames.Scan(out state.External, out xray))
                 return false;
         }
         catch (ExternalException) { return false; }

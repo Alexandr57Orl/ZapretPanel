@@ -68,30 +68,10 @@ partial class PanelApp
     bool resumeAi;
     void AiWindow(bool preview = false)
     {
-        if (aiBox != null)
-        {
-            aiBox.Activate();
+        if (aiBox != null || switching || comparing || settings != null || dialog != null)
             return;
-        }
-        if (switching || comparing || settings != null || dialog != null)
-            return;
-        var box = new Window
-        {
-            Title = "Zapret  /  AI DNS",
-            Width = 750,
-            Height = Math.Min(730, SystemParameters.WorkArea.Height - 28),
-            MinWidth = 680,
-            MinHeight = 450,
-            FontSize = 14,
-            FontFamily = w.FontFamily,
-            Background = w.Background,
-            Foreground = w.Foreground,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
-        aiBox = box;
-        box.Resources.MergedDictionaries.Add(w.Resources);
-        var body = new DockPanel { Margin = new Thickness(24, 16, 24, 20) };
-        box.Content = body;
+        var body = new DockPanel();
+        aiBox = body;
         var footer = new StackPanel();
         DockPanel.SetDock(footer, Dock.Bottom);
         body.Children.Add(footer);
@@ -371,15 +351,13 @@ partial class PanelApp
                 restart.Visibility = Visibility.Visible;
                 state.Text = "Включён  ·  " + new Uri(dnsUrls[index]).Host;
                 toggleDns.Content = "Отключить AI DNS";
-                box.Content = null;
-                body.Resources = box.Resources;
-                body.Background = box.Background;
+                body.Margin = new Thickness(24, 16, 24, 20);
+                body.Resources.MergedDictionaries.Add(w.Resources);
+                body.Background = w.Background;
                 PreviewAi(body);
             }
             else
             {
-                box.Content = null;
-                body.Margin = new Thickness(0);
                 workspace.Content = body;
                 leaveAi = () => { leaving = true; aiBox = null; paintAi = null; };
             }

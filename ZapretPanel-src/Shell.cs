@@ -10,6 +10,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Shell;
 using System.Windows.Threading;
 using System.Net.NetworkInformation;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -71,8 +72,17 @@ partial class PanelApp
                     enc.Save(file);
             }
         }
-        if (aiBox != null || leaveAi != null)
-            throw new Exception("DNS page cleanup");
+        int windows = Application.Current.Windows.Count;
+        for (int i = 0; i < 3; i++)
+        {
+            Navigate("ai");
+            if (aiBox == null || workspace.Content != aiBox)
+                throw new Exception("DNS page missing");
+            Navigate("home");
+            if (aiBox != null || leaveAi != null || paintAi != null || workspace.Content != null ||
+                Application.Current.Windows.Count != windows)
+                throw new Exception("DNS page cleanup");
+        }
         Console.WriteLine("Navigation, integrity, preferences, private report and provider rating OK");
     }
     void Shell()
@@ -255,17 +265,22 @@ partial class PanelApp
                 return "";
             try
             {
-                dynamic manager = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")));
+                // Invoke IDispatch directly so the first tray poll doesn't load
+                // the C# dynamic binder. Keep connected names in the network key.
+                var manager = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")));
                 try
                 {
-                    foreach (dynamic network in manager.GetNetworks(1))
-                        identifiers.Add((string)network.GetName());
+                    var networks = manager.GetType().InvokeMember("GetNetworks", BindingFlags.InvokeMethod, null, manager, new object[] { 1 });
+                    foreach (object network in (System.Collections.IEnumerable)networks)
+                        identifiers.Add((string)network.GetType().InvokeMember("GetName", BindingFlags.InvokeMethod, null, network, null));
                 }
                 finally { System.Runtime.InteropServices.Marshal.ReleaseComObject(manager); }
             }
             catch (System.Runtime.InteropServices.COMException) { }
             catch (ArgumentException) { }
-            catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
+            catch (TargetInvocationException) { }
+            catch (MissingMethodException) { }
+            catch (InvalidCastException) { }
             using (var hash = SHA256.Create())
                 return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(String.Join("|", identifiers.OrderBy(n => n, StringComparer.Ordinal)))), 0, 8).Replace("-", "");
         }

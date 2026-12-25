@@ -159,10 +159,11 @@ partial class PanelApp
     }
     string GameMode()
     {
-        string mode = owned != null && !owned.HasExited ? running : External() ? "Внешний winws" : "Без Zapret";
-        if (owned != null && mode == running)
-            mode = EngineName + " · " + Short(mode);
-        return mode + (Tunnel() ? " + Happ" : "");
+        bool ownedRunning = owned != null && !owned.HasExited;
+        bool external, tunnel;
+        ReadMeasurementMode(ownedRunning, out external, out tunnel);
+        string mode = ownedRunning ? EngineName + " · " + Short(running) : external ? "Внешний winws" : "Без Zapret";
+        return mode + (tunnel ? " + Happ" : "");
     }
     string ModeTitle(string mode)
     {

@@ -96,7 +96,7 @@ partial class PanelApp
     string aiUrl;
     string[] activeZones;
     string aiInfo = "Выключен";
-    Window aiBox;
+    FrameworkElement aiBox;
     Action paintAi;
     void AiStatus(string text)
     {
