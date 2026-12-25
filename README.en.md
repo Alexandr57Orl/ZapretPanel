@@ -9,17 +9,17 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D6)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 
-Choose a Zapret profile, check whether Discord and YouTube are reachable, and switch between Zapret and Happ from one window.
+**Find a Zapret profile for Discord and YouTube.** Check four services in one click and switch between Zapret and Happ from the same window.
 
 **[Download ZapretPanel 2.1 Beta 9 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/ZapretPanel-v2.1.0-beta.9-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/SHA256SUMS.txt)
 
 Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
 
+[![17-second tour of profile selection, service checks, Smart Link and network monitoring](docs/screenshots/tour.en.gif)](#screenshots)
+
+*Beta 9 · 17 seconds · Sample data · Russian interface*
+
 **Contents:** [Getting started](#getting-started) · [Why ZapretPanel](#why-zapretpanel) · [What's new](#whats-new) · [Screenshots](#screenshots) · [FAQ](#faq) · [Contributing](#contributing) · [Credits](#credits)
-
-[![29-second tour of service checks, profile search and theme switching](docs/screenshots/tour.gif)](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)
-
-**[Download the interactive demo](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html)** and open the HTML file in your browser. Try finding ALT1, switching themes and collapsing the sidebar. The demo uses sample data, runs offline and leaves your settings untouched. The interface is in Russian.
 
 ## Getting started
 
@@ -55,15 +55,23 @@ Beta 7 and Beta 8 users can update through the beta channel. For older versions,
 
 ## Screenshots
 
-| Dashboard | Light theme |
-| --- | --- |
-| ![Dashboard with connection quality](docs/screenshots/preview.png) | ![Light theme](docs/screenshots/light.png) |
+Open a screenshot at full size to see the details. All readings are examples.
 
-| Profiles | Settings |
+| Service checks | Light theme |
 | --- | --- |
-| ![Profiles](docs/screenshots/profiles.png) | ![Settings](docs/screenshots/preferences.png) |
+| ![Service checks](docs/screenshots/preview.png) | ![Light theme](docs/screenshots/light.png) |
 
-More screens: [AI DNS](docs/screenshots/ai.png) · [Monitoring](docs/screenshots/monitor.png) · [Games](docs/screenshots/game.png) · [Diagnostics](docs/screenshots/health.png) · [Profile comparison](docs/screenshots/ranking.png) · [Auto selection](docs/screenshots/auto.png)
+| Profile history | Latency and traffic |
+| --- | --- |
+| ![Profile history](docs/screenshots/profiles.png) | ![Latency and traffic](docs/screenshots/monitor.png) |
+
+| Automatic startup | Appearance |
+| --- | --- |
+| ![Automatic startup](docs/screenshots/startup.png) | ![Appearance](docs/screenshots/preferences.png) |
+
+More screens: [AI DNS](docs/screenshots/ai.png) · [Games](docs/screenshots/game.png) · [Diagnostics](docs/screenshots/health.png) · [Profile comparison](docs/screenshots/ranking.png) · [Auto selection](docs/screenshots/auto.png)
+
+[Download the offline demo from Beta 5](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html). Open the HTML file in a browser to try profile search and theme switching without changing system settings.
 
 ## FAQ
 
