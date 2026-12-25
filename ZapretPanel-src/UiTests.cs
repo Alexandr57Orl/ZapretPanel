@@ -300,6 +300,34 @@ partial class PanelApp
         quitting = true;
         w.Close();
     }
+    void TestProfileAccents()
+    {
+        var tones = Ui<ComboBox>("accentChoice");
+        int original = tones.SelectedIndex;
+        var selected = AutoStartProfile ? autoStartProfile : manualStartProfile;
+        try
+        {
+            foreach (var option in new[] { manualStartProfile, autoStartProfile })
+            {
+                option.IsChecked = true;
+                option.ApplyTemplate();
+                var segment = (Border)option.Template.FindName("segment", option);
+                foreach (int index in new[] { 1, 2, 0 })
+                {
+                    tones.SelectedIndex = index;
+                    if (segment.Background.ToString() != Palette("#413761").ToString() ||
+                        option.Foreground.ToString() != Palette("#D8CBFF").ToString())
+                        throw new Exception("Profile accent mismatch: " + option.Name + " / " + tones.SelectedItem);
+                }
+            }
+        }
+        finally
+        {
+            selected.IsChecked = true;
+            tones.SelectedIndex = original;
+        }
+        Console.WriteLine("Live profile accents OK");
+    }
     void TestUpdates()
     {
         SettingsPage();
@@ -307,6 +335,7 @@ partial class PanelApp
         PreviewSmartLink();
         TestReleases();
         TestThemes();
+        TestProfileAccents();
         string archive = Environment.GetEnvironmentVariable("ZP_TEST_ZIP");
         if (String.IsNullOrEmpty(archive))
             return;

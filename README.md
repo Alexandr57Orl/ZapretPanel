@@ -2,7 +2,7 @@
 
 [Русский](README.md) | [English](README.en.md)
 
-[![Release v2.1.0-beta.9](https://img.shields.io/badge/release-v2.1.0--beta.9-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.9)
+[![Release v2.1.0-beta.10](https://img.shields.io/badge/release-v2.1.0--beta.10-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.10)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,13 +11,13 @@
 
 **Подберите профиль Zapret для Discord и YouTube.** Проверяйте четыре сервиса одним нажатием и переключайтесь между Zapret и Happ в одном окне.
 
-**[Скачать ZapretPanel 2.1 Beta 9 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/ZapretPanel-v2.1.0-beta.9-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/SHA256SUMS.txt)
+**[Скачать ZapretPanel 2.1 Beta 10 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/ZapretPanel-v2.1.0-beta.10-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/SHA256SUMS.txt)
 
 Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без цифровой подписи
 
-[![Обзор за 17 секунд — автоподбор, проверка сервисов, Умная связь и мониторинг сети](docs/screenshots/tour.gif)](#скриншоты)
+[![Обзор за 17 секунд — автоподбор, проверка сервисов, Умная связь и проверка скорости](docs/screenshots/tour.gif)](#скриншоты)
 
-*Beta 9 · 17 секунд · Данные для примера*
+*Beta 10 · 17 секунд · Данные для примера*
 
 **Содержание:** [Как начать](#как-начать) · [Почему ZapretPanel](#почему-zapretpanel) · [Что нового](#что-нового) · [Скриншоты](#скриншоты) · [FAQ](#частые-вопросы) · [Участие](#участие) · [Благодарности](#благодарности)
 
@@ -43,7 +43,9 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 
 ## Что нового
 
-**Beta 9 · Лёгкий запуск.** При входе в Windows панель стартует в трее без отрисовки окна, экономнее проверяет сеть в фоне и загружает настройки при первом открытии раздела.
+**Beta 10 · Состояние сети и проверка скорости.** Откройте **Состояние сети → Обзор** и нажмите **Проверить скорость**. Панель измерит скорость скачивания и отправки, задержку и её колебания. Один тест расходует около 11 МБ. Cloudflare видит IP подключения. Последние 10 результатов хранятся на компьютере. [Как работает проверка](docs/guide.md#проверка-скорости).
+
+На вкладке **Подробно** собраны графики задержки и трафика. На главной переключатель «Вручную» и «Автоподбор» теперь учитывает цвет акцента в обеих темах.
 
 **Умная связь.** Если Discord или YouTube перестанет отвечать, панель предложит сменить профиль или подберёт замену автоматически. Разовый сбой не прервёт сеанс.
 
@@ -51,7 +53,7 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 
 <img src="docs/screenshots/smart-link.png" width="378" alt="Умная связь — выбор режима восстановления">
 
-С Beta 7 можно обновиться через канал бета-версий. Для более ранних версий скачайте полный ZIP вручную.
+В Beta 7–9 запустите панель без прав администратора. В **Настройки → Обновления** включите автоматическую установку и учёт бета-версий, нажмите **Проверить** и перезапустите панель после установки. Для более ранних версий скачайте полный ZIP.
 
 ## Скриншоты
 
@@ -61,15 +63,15 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 | --- | --- |
 | ![Проверка сервисов](docs/screenshots/preview.png) | ![Светлая тема](docs/screenshots/light.png) |
 
-| История проверок профиля | Задержка и трафик |
+| Состояние сети и проверка скорости | Задержка и трафик |
 | --- | --- |
-| ![История проверок профиля](docs/screenshots/profiles.png) | ![Задержка и трафик](docs/screenshots/monitor.png) |
+| ![Проверка скорости](docs/screenshots/speed.png) | ![Задержка и трафик](docs/screenshots/monitor.png) |
 
 | Автозапуск с Windows | Оформление |
 | --- | --- |
 | ![Автозапуск с Windows](docs/screenshots/startup.png) | ![Оформление](docs/screenshots/preferences.png) |
 
-Другие экраны: [AI DNS](docs/screenshots/ai.png) · [Игры](docs/screenshots/game.png) · [Диагностика](docs/screenshots/health.png) · [Сравнение профилей](docs/screenshots/ranking.png) · [Автоподбор](docs/screenshots/auto.png)
+Другие экраны: [История проверок профиля](docs/screenshots/profiles.png) · [AI DNS](docs/screenshots/ai.png) · [Игры](docs/screenshots/game.png) · [Диагностика](docs/screenshots/health.png) · [Сравнение профилей](docs/screenshots/ranking.png) · [Автоподбор](docs/screenshots/auto.png)
 
 [Скачать интерактивное демо Beta 5](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html). Откройте HTML в браузере и попробуйте поиск профилей и смену темы. Демо работает офлайн и не меняет настройки компьютера.
 

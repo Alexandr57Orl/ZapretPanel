@@ -575,7 +575,7 @@ partial class PanelApp
         menu.Items.Insert(2, happMenu);
         var quick = new Forms.ToolStripMenuItem("Избранные профили");
         menu.Items.Insert(3, quick);
-        menu.Items.Insert(4, new Forms.ToolStripMenuItem("Мониторинг сети", null, delegate
+        menu.Items.Insert(4, new Forms.ToolStripMenuItem("Состояние сети", null, delegate
         {
             Show();
             Navigate("network");

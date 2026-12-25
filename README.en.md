@@ -2,7 +2,7 @@
 
 [Русский](README.md) | **English**
 
-[![Release v2.1.0-beta.9](https://img.shields.io/badge/release-v2.1.0--beta.9-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.9)
+[![Release v2.1.0-beta.10](https://img.shields.io/badge/release-v2.1.0--beta.10-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.10)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?label=stars)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,13 +11,13 @@
 
 **Find a Zapret profile for Discord and YouTube.** Check four services in one click and switch between Zapret and Happ from the same window.
 
-**[Download ZapretPanel 2.1 Beta 9 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/ZapretPanel-v2.1.0-beta.9-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.9/SHA256SUMS.txt)
+**[Download ZapretPanel 2.1 Beta 10 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/ZapretPanel-v2.1.0-beta.10-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/SHA256SUMS.txt)
 
 Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
 
-[![17-second tour of profile selection, service checks, Smart Link and network monitoring](docs/screenshots/tour.en.gif)](#screenshots)
+[![17-second tour of profile selection, service checks, Smart Link and speed testing](docs/screenshots/tour.en.gif)](#screenshots)
 
-*Beta 9 · 17 seconds · Sample data · Russian interface*
+*Beta 10 · 17 seconds · Sample data · Russian interface*
 
 **Contents:** [Getting started](#getting-started) · [Why ZapretPanel](#why-zapretpanel) · [What's new](#whats-new) · [Screenshots](#screenshots) · [FAQ](#faq) · [Contributing](#contributing) · [Credits](#credits)
 
@@ -43,7 +43,9 @@ Auto selection is available when Happ is off. Checks are sent directly, without 
 
 ## What's new
 
-**Beta 9 · Lighter startup.** At Windows sign-in the panel starts in the tray without rendering the main window. Background polling uses fewer resources and settings cards load on first use.
+**Beta 10 · Network status and speed test.** Open **Состояние сети → Обзор** and click **Проверить скорость** to measure download, upload and latency. Each test uses about 11 MB. Cloudflare sees your connection’s IP address. The last 10 results stay on your computer. [How the test works (Russian)](docs/guide.md#проверка-скорости).
+
+The **Подробно** tab shows latency and traffic charts. The manual and automatic profile buttons now follow your accent colour in both themes.
 
 **Smart Link** can suggest a different profile or switch automatically if Discord or YouTube stops responding. A single failed check will not interrupt your session.
 
@@ -51,7 +53,7 @@ Choose **Автоподбор** (automatic selection), start **Zapret**, then op
 
 <img src="docs/screenshots/smart-link.png" width="378" alt="Smart Link recovery modes">
 
-Beta 7 and Beta 8 users can update through the beta channel. For older versions, download the full ZIP manually.
+In Beta 7–9, run the panel without administrator privileges. Under **Настройки → Обновления**, enable automatic installation and beta releases, click **Проверить**, then restart the panel after installation. For older versions, download the full ZIP.
 
 ## Screenshots
 
@@ -61,15 +63,15 @@ Open a screenshot at full size to see the details. All readings are examples.
 | --- | --- |
 | ![Service checks](docs/screenshots/preview.png) | ![Light theme](docs/screenshots/light.png) |
 
-| Profile history | Latency and traffic |
+| Network overview and speed test | Latency and traffic |
 | --- | --- |
-| ![Profile history](docs/screenshots/profiles.png) | ![Latency and traffic](docs/screenshots/monitor.png) |
+| ![Speed test](docs/screenshots/speed.png) | ![Latency and traffic](docs/screenshots/monitor.png) |
 
 | Automatic startup | Appearance |
 | --- | --- |
 | ![Automatic startup](docs/screenshots/startup.png) | ![Appearance](docs/screenshots/preferences.png) |
 
-More screens: [AI DNS](docs/screenshots/ai.png) · [Games](docs/screenshots/game.png) · [Diagnostics](docs/screenshots/health.png) · [Profile comparison](docs/screenshots/ranking.png) · [Auto selection](docs/screenshots/auto.png)
+More screens: [Profile history](docs/screenshots/profiles.png) · [AI DNS](docs/screenshots/ai.png) · [Games](docs/screenshots/game.png) · [Diagnostics](docs/screenshots/health.png) · [Profile comparison](docs/screenshots/ranking.png) · [Auto selection](docs/screenshots/auto.png)
 
 [Download the offline demo from Beta 5](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.5/ZapretPanel-v2.1.0-beta.5-demo.html). Open the HTML file in a browser to try profile search and theme switching without changing system settings.
 

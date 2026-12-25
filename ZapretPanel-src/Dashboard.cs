@@ -91,32 +91,54 @@ partial class PanelApp
         Label("qualityHint").ToolTip = hint;
     }
 
+    // Shared by the dashboard and the network overview.
+    class ConnectionQuality
+    {
+        public readonly int Delay, Missed;
+        public readonly double Variation;
+        public readonly bool NoReply;
+        public string Title, Hint, Tint;
+
+        public ConnectionQuality(List<Sample> samples)
+        {
+            var replies = samples.Where(s => s.Internet >= 0).Select(s => s.Internet).OrderBy(v => v).ToArray();
+            int count = samples.Count, n = replies.Length;
+            Delay = n == 0 ? -1 : (replies[(n - 1) / 2] + replies[n / 2]) / 2;
+            Missed = Percent(count - n, count);
+            Variation = Jitter(samples);
+            NoReply = count >= 3 && samples.Skip(count - 3).All(s => s.Internet < 0);
+            if (count < 3)
+                Set("Качество связи", "Собираем замеры…  " + count + " из 3", "#B5B6CE");
+            else if (NoReply)
+                Set("Нет данных", "Проверочный узел не отвечает.", "#B5B6CE");
+            else if (Missed >= 40 || Delay >= 200)
+                Set("Плохое соединение", "Возможны обрывы связи и долгий отклик.", "#FF9199");
+            else if (Missed > 0 || Variation >= 30)
+                Set("Нестабильное соединение", Missed > 0 ? "Часть запросов осталась без ответа." : "Задержка скачет. В звонках возможны паузы.", "#FFCA80");
+            else if (Delay >= 100 || Variation >= 20)
+                Set("Среднее качество связи", "В играх и звонках возможны задержки.", "#FFCA80");
+            else if (Delay >= 50 || Variation >= 10)
+                Set("Хорошее соединение", "Отклик подходит для повседневных задач.", "#7CE5C6");
+            else
+                Set("Отличное соединение", "Низкая задержка и стабильный отклик.", "#6DE4BE");
+        }
+
+        void Set(string title, string hint, string color)
+        {
+            Title = title;
+            Hint = hint;
+            Tint = color;
+        }
+    }
+
     void RenderQuality()
     {
-        var replies = qualitySamples.Where(s => s.Internet >= 0).Select(s => s.Internet).OrderBy(v => v).ToArray();
-        int count = qualitySamples.Count, n = replies.Length;
-        int delay = n == 0 ? -1 : (replies[(n - 1) / 2] + replies[n / 2]) / 2;
-        int missed = Percent(count - n, count);
-        double jitter = Jitter(qualitySamples);
-        Label("qualityDelay").Text = DelayText(delay);
-        Label("qualityLoss").Text = count == 0 ? "—" : missed + "%";
-        Label("qualityTitle").ToolTip = "Проверок до 1.1.1.1: " + count +
-            (jitter < 0 ? "" : "\nСредний разброс задержки: " + jitter.ToString("0.#") + " мс") +
+        var quality = new ConnectionQuality(qualitySamples);
+        Label("qualityDelay").Text = DelayText(quality.Delay);
+        Label("qualityLoss").Text = qualitySamples.Count == 0 ? "—" : quality.Missed + "%";
+        Label("qualityTitle").ToolTip = "Проверок до 1.1.1.1: " + qualitySamples.Count +
+            (quality.Variation < 0 ? "" : "\nСредний разброс задержки: " + quality.Variation.ToString("0.#") + " мс") +
             "\nДоступность сайтов проверяется отдельно.";
-
-        if (count < 3)
-            QualityStatus("Качество связи", "Собираем замеры…  " + count + " из 3", "#B5B6CE");
-        else if (n == 0 || qualitySamples.Skip(count - 3).All(s => s.Internet < 0))
-            QualityStatus("Нет данных", "Проверочный узел не отвечает.", "#B5B6CE");
-        else if (missed >= 40 || delay >= 200)
-            QualityStatus("Плохое соединение", "Возможны обрывы связи и долгий отклик.", "#FF9199");
-        else if (missed > 0 || jitter >= 30)
-            QualityStatus("Нестабильное соединение", missed > 0 ? "Часть запросов осталась без ответа." : "Задержка скачет. В звонках возможны паузы.", "#FFCA80");
-        else if (delay >= 100 || jitter >= 20)
-            QualityStatus("Среднее качество связи", "В играх и звонках возможны задержки.", "#FFCA80");
-        else if (delay >= 50 || jitter >= 10)
-            QualityStatus("Хорошее соединение", "Отклик подходит для повседневных задач.", "#7CE5C6");
-        else
-            QualityStatus("Отличное соединение", "Низкая задержка и стабильный отклик.", "#6DE4BE");
+        QualityStatus(quality.Title, quality.Hint, quality.Tint);
     }
 }

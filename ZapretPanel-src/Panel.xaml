@@ -34,7 +34,7 @@
         <Button Name="ai" Tag="&#xE945;" Content="AI DNS" Style="{StaticResource nav}" />
         <Button Name="telegram" Tag="&#xE724;" Content="Telegram  ↗" Style="{StaticResource nav}" />
         <Border Background="#343541" Height="1" Margin="8,7" />
-        <Button Name="network" Tag="&#xE9D9;" Content="Мониторинг" Style="{StaticResource nav}" />
+        <Button Name="network" Tag="&#xE9D9;" Content="Состояние сети" Style="{StaticResource nav}" />
         <Button Name="game" Tag="&#xE7FC;" Content="Игры" Style="{StaticResource nav}" />
         <Button Name="health" Tag="&#xE90F;" Content="Диагностика" Style="{StaticResource nav}" />
         <Button Name="events" Tag="&#xE81C;" Content="Журнал" Style="{StaticResource nav}" />

@@ -82,8 +82,8 @@
                           <Setter Property="Foreground" Value="#F6F6FC" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                          <Setter TargetName="segment" Property="Background" Value="#413661" />
-                          <Setter Property="Foreground" Value="#E7DFFF" />
+                          <Setter TargetName="segment" Property="Background" Value="#413761" />
+                          <Setter Property="Foreground" Value="#D8CBFF" />
                           <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
