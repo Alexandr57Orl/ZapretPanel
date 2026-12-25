@@ -1,8 +1,8 @@
-﻿# ZapretPanel
+# ZapretPanel
 
 [Русский](README.md) | **English**
 
-[![Release v2.1.0-beta.10](https://img.shields.io/badge/release-v2.1.0--beta.10-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.10)
+[![Release v2.1.0-beta.11](https://img.shields.io/badge/release-v2.1.0--beta.11-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.11)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?style=flat&label=stars&logo=github)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@
 
 **Find a Zapret profile for Discord and YouTube.** Check four services in one click and switch between Zapret and Happ from the same window.
 
-**[Download ZapretPanel 2.1 Beta 10 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/ZapretPanel-v2.1.0-beta.10-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/SHA256SUMS.txt)
+**[Download ZapretPanel 2.1 Beta 11 for Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.11/ZapretPanel-v2.1.0-beta.11-Windows-x64.zip)** · [Verify SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.11/SHA256SUMS.txt)
 
 Windows 10 and 11 x64 · .NET Framework 4.8 · Unsigned beta build
 
@@ -43,7 +43,9 @@ Auto selection is available when Happ is off. Checks are sent directly, without 
 
 ## What's new
 
-**Beta 10 · Network status and speed test.** Open **Состояние сети → Обзор** and click **Проверить скорость** to measure download, upload and latency. Each test uses about 11 MB. Cloudflare sees your connection’s IP address. The last 10 results stay on your computer. [How the test works (Russian)](docs/guide.md#проверка-скорости).
+**Beta 11 · Performance and stability.** Background checks allocate less temporary memory. Reopening AI DNS no longer leaves hidden windows in memory. [Release notes](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.11).
+
+**Network status and speed test.** Open **Состояние сети → Обзор** and click **Проверить скорость** to measure download, upload and latency. Each test uses about 11 MB. Cloudflare sees your connection’s IP address. The last 10 results stay on your computer. [How the test works (Russian)](docs/guide.md#проверка-скорости).
 
 The **Подробно** tab shows latency and traffic charts. The manual and automatic profile buttons now follow your accent colour in both themes.
 

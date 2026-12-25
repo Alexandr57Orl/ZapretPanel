@@ -1,8 +1,8 @@
-﻿# ZapretPanel
+# ZapretPanel
 
 [Русский](README.md) | [English](README.en.md)
 
-[![Release v2.1.0-beta.10](https://img.shields.io/badge/release-v2.1.0--beta.10-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.10)
+[![Release v2.1.0-beta.11](https://img.shields.io/badge/release-v2.1.0--beta.11-orange)](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.11)
 [![Downloads](https://img.shields.io/github/downloads/KromskoyCode/ZapretPanel/total?label=downloads)](https://github.com/KromskoyCode/ZapretPanel/releases)
 [![Stars](https://img.shields.io/github/stars/KromskoyCode/ZapretPanel?style=flat&label=stars&logo=github)](https://github.com/KromskoyCode/ZapretPanel/stargazers)
 [![CI](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml/badge.svg)](https://github.com/KromskoyCode/ZapretPanel/actions/workflows/ci.yml)
@@ -11,7 +11,7 @@
 
 **Подберите профиль Zapret для Discord и YouTube.** Проверяйте четыре сервиса одним нажатием и переключайтесь между Zapret и Happ в одном окне.
 
-**[Скачать ZapretPanel 2.1 Beta 10 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/ZapretPanel-v2.1.0-beta.10-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.10/SHA256SUMS.txt)
+**[Скачать ZapretPanel 2.1 Beta 11 для Windows x64](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.11/ZapretPanel-v2.1.0-beta.11-Windows-x64.zip)** · [Проверить SHA-256](https://github.com/KromskoyCode/ZapretPanel/releases/download/v2.1.0-beta.11/SHA256SUMS.txt)
 
 Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без цифровой подписи
 
@@ -43,7 +43,9 @@ Windows 10 и 11 x64 · .NET Framework 4.8 · Бета-версия без ци�
 
 ## Что нового
 
-**Beta 10 · Состояние сети и проверка скорости.** Откройте **Состояние сети → Обзор** и нажмите **Проверить скорость**. Панель измерит скорость скачивания и отправки, задержку и её колебания. Один тест расходует около 11 МБ. Cloudflare видит IP подключения. Последние 10 результатов хранятся на компьютере. [Как работает проверка](docs/guide.md#проверка-скорости).
+**Beta 11 · Быстрее и легче.** Фоновые проверки расходуют меньше временной памяти. При повторном открытии AI DNS в памяти больше не накапливаются скрытые окна. [Подробнее о релизе](https://github.com/KromskoyCode/ZapretPanel/releases/tag/v2.1.0-beta.11).
+
+**Состояние сети и проверка скорости.** Откройте **Состояние сети → Обзор** и нажмите **Проверить скорость**. Панель измерит скорость скачивания и отправки, задержку и её колебания. Один тест расходует около 11 МБ. Cloudflare видит IP подключения. Последние 10 результатов хранятся на компьютере. [Как работает проверка](docs/guide.md#проверка-скорости).
 
 На вкладке **Подробно** собраны графики задержки и трафика. На главной переключатель «Вручную» и «Автоподбор» теперь учитывает цвет акцента в обеих темах.
 
